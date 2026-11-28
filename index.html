@@ -1427,7 +1427,7 @@ function renderHubPremiumOfferCards(examKey){
     const list=document.createElement("ul");
     (offer.features||[]).forEach(feature=>{const li=document.createElement("li");li.textContent=feature;list.appendChild(li);});
     card.appendChild(list);
-    const button=document.createElement("button");button.type="button";button.textContent="हा Plan निवडा";button.onclick=()=>selectPremiumPlan(examKey,offer.id);card.appendChild(button);
+    const button=document.createElement("button");button.type="button";button.textContent="हा Plan निवडा";button.setAttribute("data-plan-exam",examKey);button.setAttribute("data-plan-id",offer.id);button.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();selectPremiumPlan(this.dataset.planExam,this.dataset.planId);});card.appendChild(button);
     box.appendChild(card);
   });
 }
@@ -1452,7 +1452,7 @@ function renderPremiumOfferCards(examKey){
     const list=document.createElement("ul");
     (offer.features||[]).forEach(feature=>{const li=document.createElement("li");li.textContent=feature;list.appendChild(li);});
     card.appendChild(list);
-    const button=document.createElement("button");button.type="button";button.textContent="हा Plan निवडा";button.onclick=()=>selectPremiumPlan(examKey,offer.id);card.appendChild(button);
+    const button=document.createElement("button");button.type="button";button.textContent="हा Plan निवडा";button.setAttribute("data-plan-exam",examKey);button.setAttribute("data-plan-id",offer.id);button.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();selectPremiumPlan(this.dataset.planExam,this.dataset.planId);});card.appendChild(button);
     box.appendChild(card);
   });
   if(!offers.length) box.textContent="या परीक्षेसाठी सध्या कोणतीही ऑफर उपलब्ध नाही.";
@@ -1467,7 +1467,10 @@ function selectPremiumPlan(examKey,tierId){
   if(!auth.currentUser){
     alert("Plan निवडल्यानंतर Payment Request पाठवण्यासाठी आधी Student Login करा.");
     const panel=document.getElementById("studentAuthPanel");
-    if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
+    if(panel){
+      panel.style.display="block";
+      panel.scrollIntoView({behavior:"smooth",block:"center"});
+    }
     return;
   }
   const config=premiumPlans[examKey];
@@ -1534,7 +1537,10 @@ async function loadExamMaterials(examKey, materialType){
   if(!auth.currentUser){
     box.textContent="हे साहित्य पाहण्यासाठी Student Login करा.";
     const panel=document.getElementById("studentAuthPanel");
-    if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
+    if(panel){
+      panel.style.display="block";
+      panel.scrollIntoView({behavior:"smooth",block:"center"});
+    }
     return;
   }
   if(materialType === "study" && !(await hasActivePremiumAccess(examKey))){
@@ -3389,7 +3395,10 @@ async function startExamTestFromHome(examKey,testType,testNumber){
   if(!auth.currentUser){
     pendingExamLaunch={examKey,testType,testNumber};
     const panel=document.getElementById("studentAuthPanel");
-    if(panel) panel.scrollIntoView({behavior:"smooth",block:"center"});
+    if(panel){
+      panel.style.display="block";
+      panel.scrollIntoView({behavior:"smooth",block:"center"});
+    }
     alert("Test सुरू करण्यासाठी Student Login करा.");
     return;
   }
