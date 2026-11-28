@@ -346,6 +346,12 @@ async function loadPaymentRequests(){
       const title=document.createElement("h3");title.textContent=(d.requestType==="police_try_test"?"🔥 ₹1 Try Test Series (5 Tests)":(d.examName||d.exam||"Exam"))+" – ₹"+(d.amount||"-");
       const details=document.createElement("p");details.textContent="Email: "+(d.email||"-")+" | UTR: "+(d.utr||"-")+" | Status: "+(d.status||"pending")+(d.requestType==="police_try_test"?" | Type: 5 Police Bharti CBT Tests":"");
       item.append(title,details);
+      if(d.paymentScreenshot){
+        const shotWrap=document.createElement("div");shotWrap.style.margin="10px 0";
+        const shot=document.createElement("img");shot.src=d.paymentScreenshot;shot.alt="Payment Screenshot";shot.style.maxWidth="320px";shot.style.maxHeight="420px";shot.style.width="100%";shot.style.objectFit="contain";shot.style.border="1px solid #ddd";shot.style.borderRadius="8px";shot.style.background="#fff";
+        const shotLabel=document.createElement("div");shotLabel.textContent="📸 Payment Screenshot";shotLabel.style.fontWeight="700";shotLabel.style.marginBottom="6px";
+        shotWrap.append(shotLabel,shot);item.appendChild(shotWrap);
+      }
       if(d.status==="pending"){
         const approve=document.createElement("button");approve.textContent="Approve & Activate";approve.onclick=()=>approvePremiumPayment(doc.id);
         const reject=document.createElement("button");reject.textContent="Reject";reject.className="delete-btn";reject.onclick=()=>rejectPremiumPayment(doc.id);
