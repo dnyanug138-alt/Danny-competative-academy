@@ -1837,8 +1837,8 @@ window.studentLogin = async function studentLogin() {
     // त्यामुळे mobile/browser मध्ये Student Login panel अडकून राहणार नाही.
     const dashboard = document.getElementById("studentDashboard");
     const authPanel = document.getElementById("studentAuthPanel");
-    if (authPanel) authPanel.style.display = "none";
-    if (dashboard) dashboard.style.display = "block";
+    if (authPanel) { authPanel.style.display = "none"; authPanel.hidden = true; }
+    if (dashboard) { dashboard.style.display = "block"; dashboard.hidden = false; dashboard.scrollIntoView({behavior:"smooth", block:"start"}); }
 
     // Firestore profile update must not make a successful Firebase Auth login look failed.
     try {
@@ -1891,11 +1891,11 @@ auth.onAuthStateChanged(async function(user) {
 
   if (dashboard) dashboard.style.display = "none";
   if (adminPanel) adminPanel.style.display = "none";
-  if (authPanel) authPanel.style.display = user ? "none" : "block";
+  if (authPanel) { authPanel.style.display = user ? "none" : "block"; authPanel.hidden = !!user; }
   if (!user) return;
 
   // Show the student dashboard immediately; admin/exam routing can adjust it below.
-  if (dashboard) dashboard.style.display = "block";
+  if (dashboard) { dashboard.style.display = "block"; dashboard.hidden = false; }
 
   let isAdminUser = false;
   try {
@@ -1910,15 +1910,6 @@ auth.onAuthStateChanged(async function(user) {
     if (dashboard) dashboard.style.display = "none";
     if (adminPanel) adminPanel.style.display = "block";
     return;
-  }
-
-  if (pendingPremiumPurchase) {
-    const purchase = pendingPremiumPurchase;
-    pendingPremiumPurchase = null;
-    if (purchase === "trytest_1rs") {
-      selectPoliceTrySeries();
-      return;
-    }
   }
 
   if (pendingExamLaunch) {
@@ -1944,7 +1935,15 @@ auth.onAuthStateChanged(async function(user) {
     // If the student came from the ₹1 Try Test button, continue directly to ₹1 payment.
     if (pendingPremiumPurchase === "trytest_1rs") {
       pendingPremiumPurchase = null;
-      setTimeout(() => selectPoliceTrySeries(), 0);
+      setTimeout(() => {
+        try {
+          selectPoliceTrySeries();
+        } catch (e) {
+          console.error("₹1 Try Test payment open failed:", e);
+          if (dashboard) { dashboard.style.display = "block"; dashboard.hidden = false; }
+          alert("₹1 Payment Page उघडताना अडचण आली: " + e.message);
+        }
+      }, 0);
       return;
     }
     if (typeof loadLeaderboard === "function") loadLeaderboard();
