@@ -437,6 +437,18 @@ button:hover {
   .premium-card{max-width:100%;width:100%}
 }
 
+
+/* ₹1 TRY SERIES PROMOTION */
+.home-trytest-promo{max-width:1100px;margin:18px auto 22px;padding:0 12px}
+.home-trytest-promo-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-radius:17px;background:linear-gradient(110deg,#7c3d00,#d97706 58%,#f59e0b);color:#fff;box-shadow:0 9px 24px rgba(180,95,0,.2);text-align:left}
+.home-trytest-promo h2{margin:0 0 6px;color:#fff;font-size:clamp(18px,2.8vw,25px)}
+.home-trytest-promo p{margin:0;color:#fff7e8;font-size:14px}
+.home-trytest-promo button{flex:0 0 auto;background:#fff!important;color:#914600!important;font-weight:900;border-radius:11px;padding:12px 18px}
+#policeTryTestCategoryCard{order:-1;grid-column:1/-1;border:2px solid #f59e0b;background:linear-gradient(110deg,#fff4d6,#fff,#ffefc2);box-shadow:0 8px 22px rgba(217,119,6,.14);text-align:left}
+#policeTryTestCategoryCard h3{color:#92400e}
+#policeTryTestCategoryCard p{color:#78350f}
+@media(max-width:650px){.home-trytest-promo-inner{align-items:flex-start;flex-direction:column;padding:17px}.home-trytest-promo button{width:100%}}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -551,6 +563,13 @@ window.openExamHubDirect = function (examKey, examTitle) {
 };
 </script>
 
+<section class="home-trytest-promo" aria-label="एक रुपयात Try Test Series">
+  <div class="home-trytest-promo-inner">
+    <div><h2>🔥 तुमच्या Test Series ची सुरुवात करा — फक्त ₹1 मध्ये!</h2><p>पोलीस भरतीच्या 5 CBT पद्धतीच्या सराव टेस्ट • एकदाच ₹1 Payment</p></div>
+    <button type="button" onclick="openExamHubDirect('police','पोलीस भरती');setTimeout(function(){showExamCategory('trial')},250)">आत्ताच सुरू करा →</button>
+  </div>
+</section>
+
 <h2 class="test-heading">🏆 आपल्या टेस्ट सिरीज</h2>
 
 <div class="test-series-grid">
@@ -638,9 +657,9 @@ window.openExamHubDirect = function (examKey, examTitle) {
   </section>
   <div class="hub-section-heading category-heading"><div><span class="hub-section-kicker">STUDY ZONE</span><h3>अभ्यासाची सुविधा निवडा</h3></div></div>
   <div class="exam-category-grid">
+    <div class="card test-card" id="policeTryTestCategoryCard" style="display:none;border:2px solid #f59e0b;background:linear-gradient(145deg,#fff7df,#ffffff);"><div class="test-icon">🔥</div><h3>₹1 Try Test Series</h3><p>फक्त ₹1 मध्ये 5 Police Bharti CBT Tests</p><button type="button" onclick="showExamCategory('trial')" style="background:#d97706;">फक्त ₹1 मध्ये सुरू करा →</button></div>
     <div class="card test-card"><div class="test-icon">📝</div><h3>Free Mock Test</h3><p>मोफत सराव परीक्षा</p><button type="button" onclick="showExamCategory('free')">Open →</button></div>
     <div class="card test-card"><div class="test-icon">💳</div><h3>Paid Mock Test</h3><p>मासिक आणि वार्षिक टेस्ट</p><button type="button" onclick="showExamCategory('paid')">Open →</button></div>
-    <div class="card test-card" id="policeTryTestCategoryCard" style="display:none;border:2px solid #f59e0b;background:linear-gradient(145deg,#fff7df,#ffffff);"><div class="test-icon">🔥</div><h3>₹1 Try Test Series</h3><p>फक्त ₹1 मध्ये 5 Police Bharti CBT Tests</p><button type="button" onclick="showExamCategory('trial')" style="background:#d97706;">फक्त ₹1 मध्ये सुरू करा →</button></div>
     <div class="card test-card"><div class="test-icon">📚</div><h3>Study Material</h3><p>नोट्स आणि अभ्यास साहित्य</p><button type="button" onclick="showExamCategory('study')">Open →</button></div>
     <div class="card test-card"><div class="test-icon">📄</div><h3>Old Question Papers</h3><p>मागील वर्षांच्या प्रश्नपत्रिका</p><button type="button" onclick="showExamCategory('papers')">Open →</button></div>
     <div class="card test-card"><div class="test-icon">📰</div><h3>Current Affairs</h3><p>चालू घडामोडी</p><button type="button" onclick="showExamCategory('current')">Open →</button></div>
@@ -1542,7 +1561,7 @@ async function submitPoliceTryTestPaymentRequest(){
   }catch(error){msg.textContent="Request पाठवता आली नाही: "+error.message;}
 }
 
-function selectPremiumPlan(examKey,tierId){
+async function selectPremiumPlan(examKey,tierId){
   if(!tierId){
     showExamHub(examKey);
     showExamCategory("paid");
@@ -1555,6 +1574,12 @@ function selectPremiumPlan(examKey,tierId){
       panel.style.display="block";
       panel.scrollIntoView({behavior:"smooth",block:"center"});
     }
+    return;
+  }
+  if(await hasActivePremiumAccess(examKey)){
+    alert("तुमचा Premium Plan आधीच Active आहे. पुन्हा Payment करण्याची गरज नाही.");
+    showExamHub(examKey);
+    showExamCategory("paid");
     return;
   }
   const config=premiumPlans[examKey];
@@ -1607,6 +1632,10 @@ async function submitPremiumPaymentRequest(){
   if(utr.length<6){msg.textContent="योग्य Transaction ID / UTR टाका.";return;}
   msg.textContent="Payment request पाठवत आहे...";
   try{
+    const prior=await db.collection("paymentRequests").where("uid","==",user.uid).get();
+    let duplicatePending=false;
+    prior.forEach(doc=>{const d=doc.data();if(d.status==="pending" && d.examKey===selectedPremiumPlanKey && d.planId===offer.id) duplicatePending=true;});
+    if(duplicatePending){msg.textContent="या Plan ची Payment Request आधीच Admin कडे Pending आहे. पुन्हा Payment करू नका.";return;}
     await db.collection("paymentRequests").add({uid:user.uid,email:user.email||"",examKey:selectedPremiumPlanKey,examName:config.name,exam:config.firestore,planId:offer.id,planName:offer.name,amount:offer.price,utr,status:"pending",durationDays:offer.days,durationMonths:Math.ceil(offer.days/30),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     msg.textContent="Payment request पाठवली आहे. Admin तपासून Premium सुरू करेल.";
     document.getElementById("premiumUTR").value="";
@@ -1619,9 +1648,22 @@ async function hasActivePremiumAccess(examKey){
   try{
     const snap=await db.collection("students").doc(user.uid).get();
     const membership=(snap.exists && snap.data().memberships && snap.data().memberships[examKey]) || null;
-    if(!membership || membership.active!==true || !membership.expiresAt) return false;
-    const expiry=membership.expiresAt.toDate ? membership.expiresAt.toDate() : new Date(membership.expiresAt);
-    return expiry.getTime()>Date.now();
+    if(membership && membership.active===true && membership.expiresAt){
+      const expiry=membership.expiresAt.toDate ? membership.expiresAt.toDate() : new Date(membership.expiresAt);
+      if(expiry.getTime()>Date.now()) return true;
+    }
+    // Fallback: an Admin-approved payment is also proof of access. This covers
+    // older approvals where the payment request was approved but membership sync was missed.
+    const requests=await db.collection("paymentRequests").where("uid","==",user.uid).get();
+    let approvedUntil=0;
+    requests.forEach(doc=>{
+      const d=doc.data();
+      if(d.status!=="approved" || d.requestType==="police_try_test" || d.examKey!==examKey) return;
+      if(!d.expiresAt) return;
+      const expiry=d.expiresAt.toDate ? d.expiresAt.toDate() : new Date(d.expiresAt);
+      if(expiry.getTime()>approvedUntil) approvedUntil=expiry.getTime();
+    });
+    return approvedUntil>Date.now();
   }catch(error){console.error("Premium access check failed",error);return false;}
 }
 
@@ -3544,6 +3586,10 @@ async function startExamTestFromHome(examKey,testType,testNumber){
     alert("₹1 Try Test Series सुरू करण्यासाठी Payment Request Admin कडून Approve होणे आवश्यक आहे.");
     selectPoliceTrySeries();
     return;
+  }
+  if(testType==="paid" && !(await hasActivePremiumAccess(examKey))){
+    alert("ही Premium Test Series सुरू करण्यासाठी संबंधित Plan Active असणे आवश्यक आहे.");
+    showExamHub(examKey);showExamCategory("paid");return;
   }
   const inline=document.getElementById("examInlineArea");
   const area=document.getElementById("cbtExamArea");
