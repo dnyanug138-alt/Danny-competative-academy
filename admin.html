@@ -35,7 +35,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
-  <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#offers">Offers</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#news">Current Affairs</a>
+  <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#offers">Offers</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#news">Current Affairs</a>
 </nav>
 
 <main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section><div id="pageMessage" class="message page-message"></div>
@@ -229,7 +229,11 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <input id="bhartiStartDate" type="date">
   <label for="bhartiLastDate">अर्जाची शेवटची तारीख</label>
   <input id="bhartiLastDate" type="date">
-  <textarea id="bhartiDetails" placeholder="भरतीची संपूर्ण माहिती"></textarea>
+  <input id="bhartiQualification" placeholder="शैक्षणिक पात्रता (उदा. 10वी / 12वी / पदवी)">
+  <input id="bhartiAgeLimit" placeholder="वयोमर्यादा (उदा. 18 ते 38 वर्षे)">
+  <input id="bhartiFee" placeholder="अर्ज शुल्क (उदा. खुला ₹500 / राखीव ₹350)">
+  <input id="bhartiSelection" placeholder="निवड प्रक्रिया (उदा. लेखी परीक्षा, शारीरिक चाचणी)">
+  <textarea id="bhartiDetails" placeholder="भरतीची संपूर्ण माहिती / पदनिहाय तपशील"></textarea>
   <input id="bhartiPDF" type="url" placeholder="अधिकृत जाहिरात PDF लिंक">
   <input id="bhartiApply" type="url" placeholder="ऑनलाइन अर्ज लिंक">
   <input id="bhartiSource" type="url" placeholder="अधिकृत वेबसाईट / Source लिंक">
@@ -716,6 +720,10 @@ function addBharti(){
   const title = document.getElementById("bhartiTitle").value.trim();
   const posts = document.getElementById("bhartiPosts").value.trim();
   const details = document.getElementById("bhartiDetails").value.trim();
+  const qualification = document.getElementById("bhartiQualification").value.trim();
+  const ageLimit = document.getElementById("bhartiAgeLimit").value.trim();
+  const fee = document.getElementById("bhartiFee").value.trim();
+  const selectionProcess = document.getElementById("bhartiSelection").value.trim();
   const startDate = document.getElementById("bhartiStartDate").value;
   const lastDate = document.getElementById("bhartiLastDate").value;
   const pdf = document.getElementById("bhartiPDF").value.trim();
@@ -728,7 +736,7 @@ function addBharti(){
     return;
   }
 
-  const data = {title,posts,details,startDate,lastDate,pdf,apply,source,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const data = {title,posts,details,qualification,ageLimit,fee,selectionProcess,startDate,lastDate,pdf,apply,source,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   const savePromise = editingBhartiId
     ? db.collection("bharti").doc(editingBhartiId).update(data)
     : db.collection("bharti").add({...data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
@@ -737,7 +745,7 @@ function addBharti(){
     editingBhartiId = null;
     const saveButton = document.querySelector('button[onclick="addBharti()"]');
     if (saveButton) saveButton.textContent = "📢 भरती Publish करा";
-    ["bhartiTitle","bhartiPosts","bhartiDetails","bhartiStartDate","bhartiLastDate","bhartiPDF","bhartiApply","bhartiSource"].forEach(id=>{
+    ["bhartiTitle","bhartiPosts","bhartiDetails","bhartiQualification","bhartiAgeLimit","bhartiFee","bhartiSelection","bhartiStartDate","bhartiLastDate","bhartiPDF","bhartiApply","bhartiSource"].forEach(id=>{
       document.getElementById(id).value = "";
     });
     loadBharti(); loadAdminStats();
@@ -769,6 +777,10 @@ async function loadBharti(){
         document.getElementById("bhartiTitle").value = d.title || "";
         document.getElementById("bhartiPosts").value = d.posts || "";
         document.getElementById("bhartiDetails").value = d.details || "";
+        document.getElementById("bhartiQualification").value = d.qualification || "";
+        document.getElementById("bhartiAgeLimit").value = d.ageLimit || "";
+        document.getElementById("bhartiFee").value = d.fee || "";
+        document.getElementById("bhartiSelection").value = d.selectionProcess || "";
         document.getElementById("bhartiStartDate").value = d.startDate || "";
         document.getElementById("bhartiLastDate").value = d.lastDate || "";
         document.getElementById("bhartiPDF").value = d.pdf || "";
