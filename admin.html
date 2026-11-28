@@ -158,7 +158,14 @@ button:hover{background:#09264b}
   <label>Test प्रकार</label>
   <select id="seriesType"><option value="free">Free</option><option value="paid">Paid</option></select>
   <label>Test Number</label>
-  <input id="seriesNumber" type="number" min="1" max="50" placeholder="उदा. 1">
+  <input id="seriesNumber" type="number" min="1" max="50" placeholder="Test Number उदा. 1">
+  <div class="quick-series-buttons" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=1">👮 Test 1</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=2">Test 2</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=3">Test 3</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=4">Test 4</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=5">Test 5</button>
+  </div>
   <input id="seriesTitle" placeholder="Test चे नाव — उदा. Police Bharti Mega Test 1">
   <input id="seriesDescription" placeholder="Test ची छोटी माहिती">
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
@@ -177,7 +184,7 @@ button:hover{background:#09264b}
 
 <div class="card">
   <h2>📦 Bulk Question Builder / Import</h2>
-  <p class="small">100 प्रश्न एकाच वेळी तयार/recheck करून एका click मध्ये निवडलेल्या Test मध्ये Save करा. खाली JSON format वापरा. Preview केल्यावर सर्व प्रश्न तपासता येतील.</p>
+  <p class="small">👮 Police Bharti Kendra साठी Test 1 ते Test 5 मध्ये 100-100 प्रश्न एकाच वेळी तयार/recheck करून एका click मध्ये Save करा. Preview केल्यावर सर्व प्रश्न तपासता येतील.</p>
   <label>परीक्षा</label>
   <select id="bulkExam">
     <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
