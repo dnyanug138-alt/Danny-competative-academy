@@ -150,13 +150,13 @@ button:hover{background:#09264b}
 
 <div class="card">
   <h2>🎯 Test Series Management</h2>
-  <p class="small">Website वर दिसणाऱ्या Free/Paid Test Series चे नाव, क्रमांक, प्रश्नसंख्या, वेळ, marks आणि publish status इथून control करा.</p>
+  <p class="small">Free, Paid आणि ₹1 Try Test Series चे नाव, क्रमांक, प्रश्नसंख्या, वेळ, marks आणि publish status इथून control करा. ₹1 Try Series साठी Police Bharti → Trial → Test 1 ते 5 निवडा.</p>
   <label>परीक्षा</label>
   <select id="seriesExam">
     <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
   </select>
   <label>Test प्रकार</label>
-  <select id="seriesType"><option value="free">Free</option><option value="paid">Paid</option></select>
+  <select id="seriesType"><option value="free">Free</option><option value="trial">₹1 Try Test (Police Bharti – Tests 1 ते 5)</option><option value="paid">Paid</option></select>
   <label>Test Number</label>
   <input id="seriesNumber" type="number" min="1" max="50" placeholder="Test Number उदा. 1">
   <div class="quick-series-buttons" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
@@ -165,6 +165,14 @@ button:hover{background:#09264b}
     <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=3">Test 3</button>
     <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=4">Test 4</button>
     <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='free';document.getElementById('seriesNumber').value=5">Test 5</button>
+  </div>
+  <div class="quick-series-buttons" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
+    <span class="small" style="width:100%">₹1 Try Series साठी Quick Select:</span>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=1">Try Test 1</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=2">Try Test 2</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=3">Try Test 3</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=4">Try Test 4</button>
+    <button type="button" onclick="document.getElementById('seriesExam').value='Police Bharti';document.getElementById('seriesType').value='trial';document.getElementById('seriesNumber').value=5">Try Test 5</button>
   </div>
   <input id="seriesTitle" placeholder="Test चे नाव — उदा. Police Bharti Mega Test 1">
   <input id="seriesDescription" placeholder="Test ची छोटी माहिती">
@@ -184,12 +192,12 @@ button:hover{background:#09264b}
 
 <div class="card">
   <h2>📦 Bulk Question Builder / Import</h2>
-  <p class="small">👮 Police Bharti Kendra साठी Test 1 ते Test 5 मध्ये 100-100 प्रश्न एकाच वेळी तयार/recheck करून एका click मध्ये Save करा. Preview केल्यावर सर्व प्रश्न तपासता येतील.</p>
+  <p class="small">👮 Police Bharti Kendra साठी Free किंवा ₹1 Try Series मधील Test 1 ते Test 5 मध्ये 100-100 प्रश्न एकाच वेळी तयार/recheck करून Save करा. ₹1 Try साठी Type = ₹1 Try Test निवडा.</p>
   <label>परीक्षा</label>
   <select id="bulkExam">
     <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
   </select>
-  <select id="bulkType"><option value="free">Free Mock Test</option><option value="paid">Paid Mock Test</option></select>
+  <select id="bulkType"><option value="free">Free Mock Test</option><option value="trial">₹1 Try Test Series (Police Bharti – Test 1 ते 5)</option><option value="paid">Paid Mock Test</option></select>
   <input id="bulkTestNumber" type="number" min="1" max="50" placeholder="Test Number उदा. 1">
   <textarea id="bulkQuestionsInput" style="min-height:260px" placeholder='उदा. [
 {"question":"भारताची राजधानी कोणती?","A":"नवी दिल्ली","B":"मुंबई","C":"पुणे","D":"नागपूर","answer":"A","explanation":"नवी दिल्ली ही भारताची राजधानी आहे."},
@@ -225,6 +233,7 @@ button:hover{background:#09264b}
   <label>Test प्रकार</label>
   <select id="mcqTestType">
     <option value="free">Free Mock Test</option>
+    <option value="trial">₹1 Try Test Series (Police Bharti)</option>
     <option value="paid">Paid Mock Test</option>
   </select>
 
@@ -334,15 +343,15 @@ async function loadPaymentRequests(){
     if(snap.empty){box.textContent="अद्याप Payment Request नाही.";return;}
     snap.forEach(doc=>{
       const d=doc.data();const item=document.createElement("div");item.className="item";
-      const title=document.createElement("h3");title.textContent=(d.examName||d.exam||"Exam")+" – ₹"+(d.amount||"-");
-      const details=document.createElement("p");details.textContent="Email: "+(d.email||"-")+" | UTR: "+(d.utr||"-")+" | Status: "+(d.status||"pending");
+      const title=document.createElement("h3");title.textContent=(d.requestType==="police_try_test"?"🔥 ₹1 Try Test Series (5 Tests)":(d.examName||d.exam||"Exam"))+" – ₹"+(d.amount||"-");
+      const details=document.createElement("p");details.textContent="Email: "+(d.email||"-")+" | UTR: "+(d.utr||"-")+" | Status: "+(d.status||"pending")+(d.requestType==="police_try_test"?" | Type: 5 Police Bharti CBT Tests":"");
       item.append(title,details);
       if(d.status==="pending"){
         const approve=document.createElement("button");approve.textContent="Approve & Activate";approve.onclick=()=>approvePremiumPayment(doc.id);
         const reject=document.createElement("button");reject.textContent="Reject";reject.className="delete-btn";reject.onclick=()=>rejectPremiumPayment(doc.id);
         item.append(approve,reject);
       }else if(d.status==="approved"){
-        const deactivate=document.createElement("button");deactivate.textContent="Premium Access बंद करा";deactivate.className="delete-btn";deactivate.onclick=()=>deactivatePremiumAccess(doc.id);
+        const deactivate=document.createElement("button");deactivate.textContent=d.requestType==="police_try_test"?"Try Test Access बंद करा":"Premium Access बंद करा";deactivate.className="delete-btn";deactivate.onclick=()=>deactivatePremiumAccess(doc.id);
         item.appendChild(deactivate);
       }
       box.appendChild(item);
@@ -356,6 +365,15 @@ async function approvePremiumPayment(requestId){
     const ref=db.collection("paymentRequests").doc(requestId);const snap=await ref.get();
     if(!snap.exists) throw new Error("Payment request सापडली नाही.");
     const d=snap.data();if(d.status!=="pending") throw new Error("ही request आधीच process झाली आहे.");
+    if(d.requestType==="police_try_test"){
+      const studentRef=db.collection("students").doc(d.uid);
+      await studentRef.set({uid:d.uid,email:d.email||""},{merge:true});
+      await studentRef.update({"tryTestAccess.police":{active:true,testCount:5,examKey:"police",examName:"पोलीस भरती",amount:1,grantedAt:firebase.firestore.FieldValue.serverTimestamp(),paymentRequestId:requestId}});
+      await ref.update({status:"approved",approvedAt:firebase.firestore.FieldValue.serverTimestamp(),approvedBy:auth.currentUser?auth.currentUser.uid:"admin"});
+      alert("₹1 Try Test Access सुरू झाली. विद्यार्थ्याला 5 Police Bharti CBT Tests उपलब्ध झाल्या.");
+      loadPaymentRequests();
+      return;
+    }
     const expiry=new Date();
     if(Number(d.durationDays)>0) expiry.setTime(expiry.getTime()+Number(d.durationDays)*24*60*60*1000);
     else expiry.setMonth(expiry.getMonth()+Number(d.durationMonths||3));
@@ -374,6 +392,11 @@ async function deactivatePremiumAccess(requestId){
     const snap=await db.collection("paymentRequests").doc(requestId).get();
     if(!snap.exists) throw new Error("Payment request सापडली नाही.");
     const d=snap.data();
+    if(d.requestType==="police_try_test"){
+      await db.collection("students").doc(d.uid).update({"tryTestAccess.police.active":false});
+      await db.collection("paymentRequests").doc(requestId).update({accessRevokedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      alert("Police Bharti Try Test Access बंद केला.");loadPaymentRequests();return;
+    }
     await db.collection("students").doc(d.uid).update({["memberships."+d.examKey+".active"]:false});
     await db.collection("paymentRequests").doc(requestId).update({accessRevokedAt:firebase.firestore.FieldValue.serverTimestamp()});
     alert("Premium Access बंद केला.");loadPaymentRequests();
@@ -496,6 +519,7 @@ async function saveTestSeriesConfig(){
   const msg=document.getElementById("seriesMessage");
   if(!number || number<1 || number>50 || !title){msg.innerText="Test Number आणि Test चे नाव भरा.";return;}
   if(type==='free' && number>5){msg.innerText="Free Test साठी 1 ते 5 वापरा.";return;}
+  if(type==='trial' && (exam!=="Police Bharti" || number>5)){msg.innerText="₹1 Try Test फक्त Police Bharti साठी Test 1 ते 5 मध्ये तयार करा.";return;}
   if(type==='paid' && number<6){msg.innerText="Paid Test साठी 6 ते 50 वापरा.";return;}
   const data={exam,testType:type,testNumber:number,title,description,questionCount,duration,marks,negative,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
@@ -559,7 +583,7 @@ async function saveBulkQuestions(){
     if(!bulkPreviewData.length)bulkPreviewData=parseBulkQuestions();
     const exam=document.getElementById("bulkExam").value,type=document.getElementById("bulkType").value,testNumber=Number(document.getElementById("bulkTestNumber").value);
     if(!testNumber||testNumber<1||testNumber>50)throw new Error("Test Number 1 ते 50 भरा.");
-    if(type==='free'&&testNumber>5)throw new Error("Free Test 1 ते 5.");if(type==='paid'&&testNumber<6)throw new Error("Paid Test 6 ते 50.");
+    if(type==='free'&&testNumber>5)throw new Error("Free Test 1 ते 5.");if(type==='trial'&&(exam!=="Police Bharti"||testNumber>5))throw new Error("₹1 Try Test फक्त Police Bharti Test 1 ते 5 साठी आहे.");if(type==='paid'&&testNumber<6)throw new Error("Paid Test 6 ते 50.");
     const snap=await db.collection("mcqQuestions").where("exam","==",exam).where("testType","==",type).where("testNumber","==",testNumber).get();
     const batch=db.batch();snap.forEach(d=>batch.delete(d.ref));
     bulkPreviewData.forEach(q=>{const ref=db.collection("mcqQuestions").doc();batch.set(ref,{exam,testType:type,category:type,testNumber,questionNumber:q.questionNumber,question:q.question,explanation:q.explanation,options:{A:q.A,B:q.B,C:q.C,D:q.D},answer:q.answer,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});
@@ -583,6 +607,7 @@ async function addMCQ(){
   if(!question || !A || !B || !C || !D){ msg.innerText = "कृपया प्रश्न आणि चारही पर्याय भरा."; return; }
   if(!Number.isInteger(testNumber) || testNumber < 1 || testNumber > 50){ msg.innerText = "Test Number 1 ते 50 निवडा."; return; }
   if(testType === "free" && testNumber > 5){msg.innerText="Free Test फक्त 1 ते 5 आहेत. Test 6 पासून Paid निवडा.";return;}
+  if(testType === "trial" && (exam!=="Police Bharti" || testNumber>5)){msg.innerText="₹1 Try Test फक्त Police Bharti Test 1 ते 5 साठी आहे.";return;}
   if(testType === "paid" && testNumber < 6){msg.innerText="Paid Test साठी Test Number 6 ते 50 निवडा.";return;}
 
   msg.innerText = "प्रश्न Save होत आहे...";
@@ -639,7 +664,8 @@ async function loadMCQQuestions(){
     questions.forEach(data=>{
       const item = document.createElement("div"); item.className = "item";
       const title = document.createElement("h4");
-      const typeLabel = String(data.testType || data.category || "free").toLowerCase() === "paid" ? "Paid" : "Free";
+      const savedType=String(data.testType || data.category || "free").toLowerCase();
+      const typeLabel=savedType==="paid"?"Paid":(savedType==="trial"?"₹1 Try":"Free");
       title.textContent = `${data.exam || "Exam"} • ${typeLabel} Test ${data.testNumber || "-"} • प्रश्न ${data.questionNumber || "क्रमांक नाही"}`;
       const question = document.createElement("p"); question.textContent = data.question || "";
       const edit = document.createElement("button"); edit.textContent = "✏️ Edit"; edit.onclick = ()=>editMCQ(data.id);
