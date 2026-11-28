@@ -1206,9 +1206,21 @@ function showAuthOptions() {
 <section id="premiumPurchaseBox" class="card" style="display:none;max-width:700px;margin:20px auto;border:2px solid #1769aa;">
   <h2>💳 Premium Plan Payment</h2>
   <p id="premiumSelectedPlan" style="font-weight:700;color:#123b68;"></p>
-  <p class="small">Plan निवडल्यानंतर तुमचा Transaction ID / UTR येथे टाका. Payment Admin Panel मधून तपासल्यानंतर Premium Access सुरू केला जाईल.</p>
-  <input id="premiumUTR" type="text" placeholder="Transaction ID / UTR Number">
-  <button type="button" onclick="submitPremiumPaymentRequest()">📤 Payment Request पाठवा</button>
+
+  <div id="premiumPaymentStep1" style="background:#fff8e1;border:1px solid #f0c36d;padding:15px;border-radius:10px;">
+    <h3 style="margin-top:0;">Step 1 — आधी Payment करा</h3>
+    <p>तुमचा Plan निवडला आहे. आता Admin ने दिलेल्या UPI ID / QR Code वर Payment करा.</p>
+    <p class="small">Payment पूर्ण झाल्यानंतरच Transaction ID / UTR टाकण्याचा पर्याय उघडेल.</p>
+    <button type="button" id="premiumPaymentDoneBtn" onclick="confirmPremiumPaymentDone()">✅ मी Payment केले आहे</button>
+  </div>
+
+  <div id="premiumPaymentStep2" style="display:none;margin-top:15px;background:#eef7ff;border:1px solid #9ec9ee;padding:15px;border-radius:10px;">
+    <h3 style="margin-top:0;">Step 2 — Transaction ID / UTR</h3>
+    <p class="small">Payment झाल्यानंतर मिळालेला Transaction ID / UTR खाली टाका.</p>
+    <input id="premiumUTR" type="text" placeholder="Transaction ID / UTR Number" autocomplete="off">
+    <button type="button" onclick="submitPremiumPaymentRequest()">📤 Payment Request पाठवा</button>
+  </div>
+
   <p id="premiumPaymentMessage" class="message" role="status"></p>
 </section>
 
@@ -1386,6 +1398,7 @@ const premiumPlans = {
 };
 let selectedPremiumPlanKey = null;
 let selectedPremiumTierId = null;
+let premiumPaymentConfirmed = false;
 
 async function loadPremiumOffers(){
   try{
@@ -1478,10 +1491,24 @@ function selectPremiumPlan(examKey,tierId){
   if(!config || !offer){alert("ही ऑफर सध्या उपलब्ध नाही.");return;}
   selectedPremiumPlanKey=examKey;
   selectedPremiumTierId=tierId;
+  premiumPaymentConfirmed=false;
   document.getElementById("premiumSelectedPlan").textContent=config.name+" – "+offer.name+" Plan | ₹"+offer.price+" | "+offer.days+" दिवस";
   document.getElementById("premiumPurchaseBox").style.display="block";
+  document.getElementById("premiumPaymentStep1").style.display="block";
+  document.getElementById("premiumPaymentStep2").style.display="none";
+  document.getElementById("premiumUTR").value="";
   document.getElementById("premiumPaymentMessage").textContent="";
   document.getElementById("premiumPurchaseBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function confirmPremiumPaymentDone(){
+  premiumPaymentConfirmed=true;
+  const step2=document.getElementById("premiumPaymentStep2");
+  const msg=document.getElementById("premiumPaymentMessage");
+  if(step2) step2.style.display="block";
+  if(msg) msg.textContent="Payment झाल्याचे confirm केले आहे. आता Transaction ID / UTR टाका.";
+  const utr=document.getElementById("premiumUTR");
+  if(utr){ utr.focus(); utr.scrollIntoView({behavior:"smooth",block:"center"}); }
 }
 
 async function submitPremiumPaymentRequest(){
@@ -1492,6 +1519,7 @@ async function submitPremiumPaymentRequest(){
   const msg=document.getElementById("premiumPaymentMessage");
   if(!user){msg.textContent="कृपया आधी Login करा.";return;}
   if(!config || !offer){msg.textContent="परीक्षा आणि Plan निवडा.";return;}
+  if(!premiumPaymentConfirmed){msg.textContent="आधी Payment करा आणि ‘मी Payment केले आहे’ वर क्लिक करा.";return;}
   if(utr.length<6){msg.textContent="योग्य Transaction ID / UTR टाका.";return;}
   msg.textContent="Payment request पाठवत आहे...";
   try{
