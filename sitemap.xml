@@ -1,8 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/</loc></url>
-  <url><loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/index.html</loc></url>
-  <url><loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/bharti.html</loc></url>
-  <url><loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/bharti-detail.html</loc></url>
-  <url><loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/police-bharti.html</loc></url>
+
+  <url>
+    <loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/</loc>
+  </url>
+
+  <url>
+    <loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/index.html</loc>
+  </url>
+
+  <url>
+    <loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/railway.html</loc>
+  </url>
+
+  <url>
+    <loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/ssc.html</loc>
+  </url>
+
+  <url>
+    <loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/bharti.html</loc>
+  </url>
+
+  <url>
+    <loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/bharti-detail.html</loc>
+  </url>
+
+  <url>
+    <loc>https://dnyanug138-alt.github.io/Prayag-Study-Hub/police-bharti.html</loc>
+  </url>
+
 </urlset>
