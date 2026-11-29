@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dnyanug138-alt.github.io/Danny-competative-academy/sitemap.xml
