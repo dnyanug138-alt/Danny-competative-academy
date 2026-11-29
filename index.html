@@ -2997,7 +2997,7 @@ async function loadHomepageBharti(){
       start.textContent = "अर्ज सुरू: " + formatBhartiDate(d.startDate);
       const open = document.createElement("span"); open.className = "bharti-home-open"; open.textContent = "संपूर्ण माहिती पाहा →";
       meta.append(posts,start); card.append(title,meta,open);
-      card.addEventListener("click",()=>{ window.location.href = "bharti-details.html?id=" + encodeURIComponent(doc.id); });
+      card.addEventListener("click",()=>{ window.location.href = "bharti-detail.html?id=" + encodeURIComponent(doc.id); });
       grid.append(card);
     });
     list.append(grid);
