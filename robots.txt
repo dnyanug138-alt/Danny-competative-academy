@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dnyanug138-alt.github.io/Danny-competative-academy/sitemap.xml
+Sitemap: https://dnyanug138-alt.github.io/Prayag-Study-Hub/sitemap.xml
