@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /Prayag-Study-Hub/admin.html
 
 Sitemap: https://dnyanug138-alt.github.io/Prayag-Study-Hub/sitemap.xml
