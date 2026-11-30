@@ -68,7 +68,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <p class="small">प्रत्येक परीक्षेसाठी Basic, Silver, Gold आणि Premium Plan ची किंमत व वैधता स्वतंत्र ठरवा.</p>
   <label>परीक्षा निवडा</label>
   <select id="offerExam">
-    <option value="police">पोलीस भरती</option><option value="delhipolice">दिल्ली पोलिस</option><option value="talathi">तलाठी भरती</option><option value="saralseva">सरळसेवा</option><option value="health">आरोग्य सेवक</option><option value="railway_ntpc_ug">RRB NTPC UG</option><option value="railway_ntpc_graduate">RRB NTPC Graduate</option><option value="railway_group_d">RRB Group D</option><option value="railway_alp">RRB ALP</option><option value="railway_rpf">RPF</option><option value="railway_technician">RRB Technician</option><option value="railway">Railway (General)</option><option value="ssc">SSC</option><option value="sscchsl">SSC CHSL</option><option value="ssccgl">SSC CGL</option><option value="groupc">Combined Group C</option><option value="mpsc">MPSC</option><option value="banking">Banking</option>
+    <option value="police">पोलीस भरती</option><option value="delhipolice">दिल्ली पोलिस</option><option value="talathi">तलाठी भरती</option><option value="saralseva">सरळसेवा</option><option value="health">आरोग्य सेवक</option><option value="railway_group_d">RRB Group D</option><option value="railway_ntpc_ug">RRB NTPC UG</option><option value="railway_ntpc_graduate">RRB NTPC Graduate</option><option value="railway_rpf">RPF</option><option value="railway_alp">RRB ALP</option><option value="railway_technician">RRB Technician</option><option value="railway">Railway (General)</option><option value="ssc">SSC</option><option value="sscchsl">SSC CHSL</option><option value="ssccgl">SSC CGL</option><option value="groupc">Combined Group C</option><option value="mpsc">MPSC</option><option value="banking">Banking</option>
   </select>
   <label>Plan निवडा</label>
   <select id="offerPlanId"><option value="basic">Basic</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="premium">Premium</option></select>
@@ -106,7 +106,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <p class="small">Free, Paid आणि ₹1 Try Test Series चे नाव, क्रमांक, प्रश्नसंख्या, वेळ, marks आणि publish status इथून control करा. Student ला दिसणारी माहिती Publish/Hide करून पूर्ण नियंत्रण ठेवा.</p>
   <label>परीक्षा</label>
   <select id="seriesExam">
-    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
+    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती (General)</option><option value="Railway - RRB Group D">RRB Group D</option><option value="Railway - RRB NTPC UG">RRB NTPC UG</option><option value="Railway - RRB NTPC Graduate">RRB NTPC Graduate</option><option value="Railway - RPF">RPF</option><option value="Railway - RRB ALP">RRB ALP</option><option value="Railway - RRB Technician">RRB Technician</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
   </select>
   <label>Test प्रकार</label>
   <select id="seriesType"><option value="free">Free</option><option value="trial">₹1 Try Test (Police Bharti – Tests 1 ते 5)</option><option value="paid">Paid</option></select>
@@ -148,7 +148,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <p class="small">एका Test साठी अनेक प्रश्न एकाच वेळी Preview, Recheck आणि Save करा. Free, ₹1 Try आणि Paid Test साठी हा builder वापरा.</p>
   <label>परीक्षा</label>
   <select id="bulkExam" onchange="refreshBulkPlanOptions()">
-    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
+    <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती (General)</option><option value="Railway - RRB Group D">RRB Group D</option><option value="Railway - RRB NTPC UG">RRB NTPC UG</option><option value="Railway - RRB NTPC Graduate">RRB NTPC Graduate</option><option value="Railway - RPF">RPF</option><option value="Railway - RRB ALP">RRB ALP</option><option value="Railway - RRB Technician">RRB Technician</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
   </select>
   <select id="bulkType" onchange="refreshBulkPlanOptions()"><option value="free">Free Mock Test</option><option value="trial">₹1 Try Test Series (Police Bharti – Test 1 ते 5)</option><option value="paid">Paid Mock Test</option></select>
   <label>Paid असल्यास Active Plan निवडा</label><select id="bulkPlanId"><option value="">आधी परीक्षा निवडा / Plan लोड करा</option></select>
@@ -179,7 +179,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
     <option value="SSC CHSL">SSC CHSL</option>
     <option value="SSC CGL">SSC CGL</option>
     <option value="Combined Group C">Combined Group C</option>
-    <option value="Railway">रेल्वे भरती</option>
+    <option value="Railway">रेल्वे भरती (General)</option><option value="Railway - RRB Group D">RRB Group D</option><option value="Railway - RRB NTPC UG">RRB NTPC UG</option><option value="Railway - RRB NTPC Graduate">RRB NTPC Graduate</option><option value="Railway - RPF">RPF</option><option value="Railway - RRB ALP">RRB ALP</option><option value="Railway - RRB Technician">RRB Technician</option>
     <option value="MPSC">MPSC</option>
     <option value="Banking">बँकिंग</option>
     <option value="SSC">SSC</option>
@@ -589,7 +589,7 @@ function adminDefaultPlans(){return [
 ];}
 async function getAdminActivePlans(exam){
   if(adminPlanCache[exam]) return adminPlanCache[exam];
-  const key=({"Police Bharti":"police","Delhi Police":"delhipolice","Talathi Bharti":"talathi","Saralseva":"saralseva","Health Worker":"health","SSC":"ssc","SSC CHSL":"sscchsl","SSC CGL":"ssccgl","Railway":"railway","Combined Group C":"groupc","MPSC":"mpsc","Banking":"banking"})[exam];
+  const key=({"Police Bharti":"police","Delhi Police":"delhipolice","Talathi Bharti":"talathi","Saralseva":"saralseva","Health Worker":"health","SSC":"ssc","SSC CHSL":"sscchsl","SSC CGL":"ssccgl","Railway":"railway","Railway - RRB Group D":"railway_group_d","Railway - RRB NTPC UG":"railway_ntpc_ug","Railway - RRB NTPC Graduate":"railway_ntpc_graduate","Railway - RPF":"railway_rpf","Railway - RRB ALP":"railway_alp","Railway - RRB Technician":"railway_technician","Combined Group C":"groupc","MPSC":"mpsc","Banking":"banking"})[exam];
   let plans=[];
   try{
     const snap=await db.collection("premiumOffers").where("examKey","==",key).get();
@@ -806,7 +806,7 @@ async function deleteMCQ(id){
 }
 
 // PREMIUM OFFER MANAGEMENT
-const offerExamLabels={police:"पोलीस भरती",delhipolice:"दिल्ली पोलिस",talathi:"तलाठी भरती",saralseva:"सरळसेवा",health:"आरोग्य सेवक",railway_ntpc_ug:"RRB NTPC UG",railway_ntpc_graduate:"RRB NTPC Graduate",railway_group_d:"RRB Group D",railway_alp:"RRB ALP",railway_rpf:"RPF",railway_technician:"RRB Technician",railway:"Railway (General)",ssc:"SSC",sscchsl:"SSC CHSL",ssccgl:"SSC CGL",groupc:"Combined Group C",mpsc:"MPSC",banking:"Banking"};
+const offerExamLabels={police:"पोलीस भरती",delhipolice:"दिल्ली पोलिस",talathi:"तलाठी भरती",saralseva:"सरळसेवा",health:"आरोग्य सेवक",railway_group_d:"RRB Group D",railway_ntpc_ug:"RRB NTPC UG",railway_ntpc_graduate:"RRB NTPC Graduate",railway_rpf:"RPF",railway_alp:"RRB ALP",railway_technician:"RRB Technician",railway:"Railway (General)",ssc:"SSC",sscchsl:"SSC CHSL",ssccgl:"SSC CGL",groupc:"Combined Group C",mpsc:"MPSC",banking:"Banking"};
 const offerPlanLabels={basic:"Basic",silver:"Silver",gold:"Gold",premium:"Premium"};
 function savePremiumOffer(){
   const examKey=document.getElementById("offerExam").value;
@@ -817,6 +817,8 @@ function savePremiumOffer(){
   const msg=document.getElementById("offerMessage");
   if(!price||price<1||!days||days<1){msg.textContent="योग्य किंमत आणि वैधता दिवस भरा.";return;}
   const data={examKey,planId,name:offerPlanLabels[planId],price,days,features,active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const examValueByKey={"police":"Police Bharti","delhipolice":"Delhi Police","talathi":"Talathi Bharti","saralseva":"Saralseva","health":"Health Worker","railway":"Railway","railway_group_d":"Railway - RRB Group D","railway_ntpc_ug":"Railway - RRB NTPC UG","railway_ntpc_graduate":"Railway - RRB NTPC Graduate","railway_rpf":"Railway - RPF","railway_alp":"Railway - RRB ALP","railway_technician":"Railway - RRB Technician","ssc":"SSC","sscchsl":"SSC CHSL","ssccgl":"SSC CGL","groupc":"Combined Group C","mpsc":"MPSC","banking":"Banking"};
+  if(examValueByKey[examKey]) delete adminPlanCache[examValueByKey[examKey]];
   db.collection("premiumOffers").doc(examKey+"_"+planId).set(data,{merge:true})
     .then(()=>{msg.textContent="Offer Save / Update झाली.";loadPremiumOffersAdmin();
     loadTestSeriesAdmin();})
@@ -832,7 +834,7 @@ async function loadPremiumOffersAdmin(){
       const title=document.createElement("strong");title.textContent=(offerExamLabels[d.examKey]||d.examKey)+" • "+(d.name||d.planId)+" • ₹"+d.price+" / "+d.days+" दिवस";
       const features=document.createElement("p");features.textContent=(d.features||[]).join(" • ");
       const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{document.getElementById("offerExam").value=d.examKey;document.getElementById("offerPlanId").value=d.planId;document.getElementById("offerPrice").value=d.price;document.getElementById("offerDays").value=d.days;document.getElementById("offerFeatures").value=(d.features||[]).join("\n");document.getElementById("offerExam").scrollIntoView({behavior:"smooth",block:"center"});};
-      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("premiumOffers").doc(doc.id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadPremiumOffersAdmin();};
+      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("premiumOffers").doc(doc.id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});Object.keys(adminPlanCache).forEach(k=>delete adminPlanCache[k]);loadPremiumOffersAdmin();};
       const preview=document.createElement("button");preview.type="button";preview.textContent="👁️ Preview Plan / प्रश्नपत्रिका";preview.onclick=()=>openAdminPlanPreview(d.examKey,d.planId,d.name||d.planId,d);
       item.append(title,features,edit,toggle,preview);box.append(item);
     });
