@@ -24,6 +24,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(15,39,71,.97);color:#fff
 label{display:block;font-size:13px;font-weight:700;color:#334e68;margin-top:10px}input,textarea,select{width:100%;padding:12px 13px;margin:6px 0;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;background:#fff;color:#17324d;outline:none}input:focus,textarea:focus,select:focus{border-color:#4c97d1;box-shadow:0 0 0 3px #e7f2fc}textarea{min-height:100px;resize:vertical}
 button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border:0;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;box-shadow:0 2px 5px rgba(23,105,170,.12)}button:hover{background:#0d568e;transform:translateY(-1px)}button:active{transform:translateY(0)}.home-btn{background:#e67e22}.home-btn:hover{background:#c9650f}.delete-btn{background:var(--danger)}.delete-btn:hover{background:#8f1c14}.message{font-weight:700;margin:10px 0;color:var(--blue2)}.small{font-size:13px;color:var(--muted)}.item{background:#f8fafc;border:1px solid var(--border);padding:14px;margin:10px 0;border-radius:11px;overflow-wrap:anywhere}.item h3{margin-top:0}.item button{margin-top:8px}.quick-series-buttons{background:#f8fbff;border:1px solid #dbeafe;border-radius:10px;padding:8px}
 .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.section-tag{font-size:11px;font-weight:800;color:#1769aa;background:#eaf4ff;border:1px solid #cfe6fb;border-radius:999px;padding:5px 9px;white-space:nowrap}.action-row{display:flex;gap:6px;flex-wrap:wrap}.danger-zone{border:1px solid #fecaca;background:#fff7f7;border-radius:10px;padding:12px;margin-top:14px}.table-wrap{overflow:auto}.admin-note{padding:10px 12px;border-left:4px solid #1769aa;background:#f7fbff;border-radius:6px;margin:10px 0}
+.plan-preview-overlay{position:fixed;inset:0;background:rgba(9,25,45,.72);z-index:1000;display:none;align-items:center;justify-content:center;padding:14px}.plan-preview-modal{background:#fff;width:min(900px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.28)}.plan-preview-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-18px;background:#fff;padding:4px 0 12px;border-bottom:1px solid var(--border);z-index:2}.plan-preview-question{border:1px solid var(--border);background:#f8fafc;border-radius:10px;padding:12px;margin:10px 0}.plan-preview-question p{margin:5px 0}.plan-preview-answer{color:#16803c;font-weight:800}.plan-preview-close{background:#64748b}
 @media(max-width:900px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.topnav{top:80px}.container{width:96%}}
 @media(max-width:600px){header{position:relative;top:auto;align-items:flex-start;flex-direction:column}.topnav{position:relative;top:auto}.summary{grid-template-columns:1fr 1fr}.stat h2{font-size:24px}.card{padding:16px}.brand h1{font-size:18px}.header-actions{width:100%}.header-actions button{flex:1}.container{width:96%}}
 </style>
@@ -78,6 +79,9 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <p id="offerMessage" class="message"></p>
   <button type="button" onclick="loadPremiumOffersAdmin()">Offers Refresh करा</button>
   <div id="premiumOffersAdminList">Offers यादी येथे दिसेल.</div>
+  <div id="adminPlanPreview" class="plan-preview-overlay" role="dialog" aria-modal="true" aria-label="Plan Preview" onclick="if(event.target===this)closeAdminPlanPreview()">
+    <div class="plan-preview-modal"><div class="plan-preview-head"><div><h2 id="adminPlanPreviewTitle">Plan Preview</h2><p id="adminPlanPreviewMeta" class="small"></p></div><button type="button" class="plan-preview-close" onclick="closeAdminPlanPreview()">बंद करा ✕</button></div><div id="adminPlanPreviewContent">लोड होत आहे...</div></div>
+  </div>
 </div>
 
 <div class="card" id="materials">
@@ -439,7 +443,7 @@ async function loadAdminStats(){
 }
 
 function goHome(){
-  window.location.href = "index.html";
+  window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
 }
 
 async function changeAdminPassword(){
@@ -464,7 +468,7 @@ async function changeAdminPassword(){
 async function adminLogout(){
   try {
     await auth.signOut();
-    window.location.replace("index.html#adminLoginPage");
+    window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
   } catch(error) {
     alert("Logout करताना त्रुटी: " + error.message);
   }
@@ -829,9 +833,56 @@ async function loadPremiumOffersAdmin(){
       const features=document.createElement("p");features.textContent=(d.features||[]).join(" • ");
       const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{document.getElementById("offerExam").value=d.examKey;document.getElementById("offerPlanId").value=d.planId;document.getElementById("offerPrice").value=d.price;document.getElementById("offerDays").value=d.days;document.getElementById("offerFeatures").value=(d.features||[]).join("\n");document.getElementById("offerExam").scrollIntoView({behavior:"smooth",block:"center"});};
       const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("premiumOffers").doc(doc.id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadPremiumOffersAdmin();};
-      item.append(title,features,edit,toggle);box.append(item);
+      const preview=document.createElement("button");preview.type="button";preview.textContent="👁️ Preview Plan / प्रश्नपत्रिका";preview.onclick=()=>openAdminPlanPreview(d.examKey,d.planId,d.name||d.planId,d);
+      item.append(title,features,edit,toggle,preview);box.append(item);
     });
   }catch(error){box.textContent="Offers लोड Error: "+error.message;}
+}
+
+// ADMIN-ONLY PLAN PREVIEW: विद्यार्थी पेमेंट न करता हा विभाग पाहू शकत नाहीत.
+const adminPlanExamMap={police:"Police Bharti",delhipolice:"Delhi Police",talathi:"Talathi Bharti",saralseva:"Saralseva",health:"Health Worker",railway_ntpc_ug:"Railway",railway_ntpc_graduate:"Railway",railway_group_d:"Railway",railway_alp:"Railway",railway_rpf:"Railway",railway_technician:"Railway",railway:"Railway",ssc:"SSC",sscchsl:"SSC CHSL",ssccgl:"SSC CGL",groupc:"Combined Group C",mpsc:"MPSC",banking:"Banking"};
+function closeAdminPlanPreview(){const modal=document.getElementById("adminPlanPreview");if(modal)modal.style.display="none";}
+async function openAdminPlanPreview(examKey,planId,planName,offerData={}){
+  const modal=document.getElementById("adminPlanPreview"),title=document.getElementById("adminPlanPreviewTitle"),meta=document.getElementById("adminPlanPreviewMeta"),content=document.getElementById("adminPlanPreviewContent");
+  if(!modal||!content)return;
+  modal.style.display="flex";title.textContent=(offerExamLabels[examKey]||examKey)+" • "+(planName||planId)+" Preview";
+  meta.textContent="₹"+(Number(offerData.price)||0)+" • "+(Number(offerData.days)||0)+" दिवस • फक्त Admin Preview";
+  content.textContent="या Plan मधील प्रश्नपत्रिका लोड होत आहेत...";
+  try{
+    const expectedExam=adminPlanExamMap[examKey]||examKey;
+    const snap=await db.collection("mcqQuestions").get();
+    const questions=[];
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      const type=String(d.testType||d.category||"free").toLowerCase();
+      const savedExam=String(d.exam||"").trim().toLowerCase();
+      const sameExam=savedExam===String(expectedExam).trim().toLowerCase() || (examKey.startsWith("railway_") && savedExam==="railway");
+      if(sameExam && type==="paid" && String(d.planId||"")===String(planId||""))questions.push({id:doc.id,...d});
+    });
+    questions.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0)||(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+    content.innerHTML="";
+    const features=Array.isArray(offerData.features)?offerData.features:[];
+    const featureBlock=document.createElement("div");featureBlock.className="item";
+    const featureTitle=document.createElement("strong");featureTitle.textContent="या Plan मध्ये समाविष्ट सुविधा";featureBlock.appendChild(featureTitle);
+    const featureText=document.createElement("p");featureText.textContent=features.length?features.join(" • "):"Admin Panel मध्ये या Plan साठी सुविधा नमूद केलेल्या नाहीत.";featureBlock.appendChild(featureText);content.appendChild(featureBlock);
+    if(!questions.length){
+      const empty=document.createElement("div");empty.className="admin-note";empty.textContent="या Plan साठी अजून Paid प्रश्न जोडलेले नाहीत. Admin Panel → Bulk Questions / Questions मध्ये परीक्षा, Paid प्रकार आणि हाच Plan निवडून प्रश्न जोडा. प्रश्न जोडल्यावर येथे Preview दिसेल.";content.appendChild(empty);return;
+    }
+    const grouped={};questions.forEach(q=>{const n=Number(q.testNumber)||0;(grouped[n]||(grouped[n]=[])).push(q);});
+    const summary=document.createElement("div");summary.className="admin-note";summary.textContent=Object.keys(grouped).length+" टेस्ट • "+questions.length+" प्रश्न उपलब्ध";content.appendChild(summary);
+    Object.keys(grouped).sort((a,b)=>Number(a)-Number(b)).forEach(testNo=>{
+      const heading=document.createElement("h3");heading.textContent="Test "+testNo+" • "+grouped[testNo].length+" प्रश्न";content.appendChild(heading);
+      grouped[testNo].forEach((q,index)=>{
+        const card=document.createElement("div");card.className="plan-preview-question";
+        const question=document.createElement("strong");question.textContent=(q.questionNumber||index+1)+". "+(q.question||"प्रश्न उपलब्ध नाही");card.appendChild(question);
+        const opts=q.options||{};
+        ["A","B","C","D"].forEach(letter=>{const line=document.createElement("p");line.textContent=letter+") "+(opts[letter]||"");card.appendChild(line);});
+        const answer=document.createElement("p");answer.className="plan-preview-answer";answer.textContent="योग्य उत्तर: "+(q.answer||"नमूद नाही");card.appendChild(answer);
+        if(q.explanation){const exp=document.createElement("p");exp.className="small";exp.textContent="स्पष्टीकरण: "+q.explanation;card.appendChild(exp);}
+        content.appendChild(card);
+      });
+    });
+  }catch(error){content.textContent="Preview लोड करता आला नाही: "+(error.message||error);}
 }
 
 // CURRENT RECRUITMENT
@@ -1141,14 +1192,14 @@ function loadNews(){
 document.body.style.display = "none";
 auth.onAuthStateChanged(async function(user){
   if(!user){
-    window.location.replace("index.html#adminLoginPage");
+    window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
     return;
   }
   try{
     const adminDoc = await db.collection("Admins").doc(user.uid).get();
     if(!adminDoc.exists || adminDoc.data().role !== "admin"){
       await auth.signOut();
-      window.location.replace("index.html#adminLoginPage");
+      window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
       return;
     }
     document.body.style.display = "";
@@ -1163,7 +1214,7 @@ auth.onAuthStateChanged(async function(user){
     loadPremiumOffersAdmin();
   }catch(error){
     alert("Admin access तपासता आला नाही: " + error.message);
-    window.location.replace("index.html#adminLoginPage");
+    window.location.replace("https://dnyanug138-alt.github.io/Prayag-Study-Hub/");
   }
 });
 
