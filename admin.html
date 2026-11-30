@@ -33,7 +33,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
 
 <header>
   <div class="brand"><div class="brand-icon">📚</div><div><h1>Prayag Study Hub</h1><p>Professional Admin Control Center</p></div></div>
-  <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
+  <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
   <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#offers">Offers</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
@@ -440,6 +440,25 @@ async function loadAdminStats(){
 
 function goHome(){
   window.location.href = "index.html";
+}
+
+async function changeAdminPassword(){
+  const user = auth.currentUser;
+  if(!user || !user.email){ alert("Admin Login पुन्हा करा."); return; }
+  const currentPassword = prompt("सध्याचा Admin Password टाका:");
+  if(currentPassword === null) return;
+  const newPassword = prompt("नवीन Password टाका (किमान 6 अक्षरे):");
+  if(newPassword === null) return;
+  if(newPassword.length < 6){ alert("नवीन Password किमान 6 अक्षरांचा असावा."); return; }
+  try{
+    const credential = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword);
+    await user.reauthenticateWithCredential(credential);
+    await user.updatePassword(newPassword);
+    alert("Admin Password यशस्वीपणे बदलला.");
+  }catch(error){
+    const msg = error.code === "auth/wrong-password" || error.code === "auth/invalid-credential" ? "सध्याचा Password चुकीचा आहे." : error.message;
+    alert("Password बदलता आला नाही: " + msg);
+  }
 }
 
 async function adminLogout(){
