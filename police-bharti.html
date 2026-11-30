@@ -234,14 +234,19 @@ async function submitPoliceFreeCBT(autoSubmit){
 }
 
 buildFreeTestCards();
+let policeFreeAutoStartHandled=false;
 auth.onAuthStateChanged(user=>{
   const nav=document.querySelector('.nav');
-  if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
+  if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const status=document.getElementById('freeSeriesStatus');if(status)status.textContent='';
-  if(user){
+  if(user && !policeFreeAutoStartHandled){
     let n=Number(new URLSearchParams(window.location.search).get('freeTest'));
     if(!(n>=1&&n<=30)){try{n=Number(localStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}}
-    if(n>=1&&n<=30){try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){} setTimeout(()=>startPoliceFreeTest(n),700);}
+    if(n>=1&&n<=30){
+      policeFreeAutoStartHandled=true;
+      // Firebase auth state निश्चित झाल्यावरच निवडलेली टेस्ट सुरू करा.
+      setTimeout(()=>{if(auth.currentUser)startPoliceFreeTest(n);else policeFreeAutoStartHandled=false;},500);
+    }
   }
 });
 loadPolicePlans();
