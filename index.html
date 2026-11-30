@@ -1270,20 +1270,29 @@ window.selectPoliceFreeSeries = function() {
   window.location.href = "police-bharti.html#free-tests";
 };
 
-// Free Test सुरू करण्यासाठी Login केल्यानंतर निवडलेल्या Police Bharti पेजवर परत जा.
+// Free Test login flow: निवडलेली टेस्ट सुरक्षितपणे जतन करून त्याच टेस्टकडे परत जा.
 function redirectAfterStudentAuth() {
   try {
     const params = new URLSearchParams(window.location.search);
     const returnTo = params.get("returnTo");
+    let target = null;
     if (returnTo) {
-      window.location.replace(returnTo);
-      return true;
+      const candidate = new URL(returnTo, window.location.href);
+      // फक्त याच वेबसाइटवरील Police Bharti पेजवर redirect मान्य.
+      if (candidate.origin === window.location.origin && /(^|\/)police-bharti\.html$/.test(candidate.pathname)) {
+        target = candidate;
+        const n = Number(candidate.searchParams.get("freeTest"));
+        if (n >= 1 && n <= 30) localStorage.setItem("prayagPendingPoliceFreeTest", String(n));
+      }
     }
-    // URL parameter हरवला तरी निवडलेली Police Free Test परत उघडा.
-    const pendingTest = localStorage.getItem("prayagPendingPoliceFreeTest");
-    if (pendingTest && Number(pendingTest) >= 1 && Number(pendingTest) <= 30) {
-      localStorage.removeItem("prayagPendingPoliceFreeTest");
-      window.location.replace("police-bharti.html?freeTest=" + encodeURIComponent(pendingTest) + "#free-tests");
+    if (!target) {
+      const pendingTest = Number(localStorage.getItem("prayagPendingPoliceFreeTest"));
+      if (pendingTest >= 1 && pendingTest <= 30) {
+        target = new URL("police-bharti.html?freeTest=" + pendingTest + "#free-tests", window.location.href);
+      }
+    }
+    if (target) {
+      window.location.replace(target.href);
       return true;
     }
   } catch (e) { console.warn("Student test redirect:", e); }
@@ -1636,6 +1645,8 @@ async function studentLogout() {
 
 studentAuth.onAuthStateChanged(async function(user) {
   if (!user) return;
+  // आधीपासून Login असलेला विद्यार्थीही निवडलेल्या Free Test कडे परत जाईल.
+  if (redirectAfterStudentAuth()) return;
   try {
     const snap = await studentDb.collection("Admins").doc(user.uid).get();
     if (snap.exists && snap.data().role === "admin") return;
