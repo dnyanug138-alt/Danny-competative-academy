@@ -560,6 +560,19 @@ button:hover {
   <p id="adminLoginMessage" role="status" style="margin-bottom:0;"></p>
 </section>
 
+<!-- QUICK ACCESS: STUDENT LOGIN ONLY -->
+<section class="home-quick-access" aria-label="विद्यार्थी प्रवेश">
+  <div class="home-quick-card">
+    <div class="home-quick-icon">🎓</div>
+    <div class="home-quick-copy">
+      <h3>Student Login / Register</h3>
+      <p>टेस्ट देण्यासाठी किंवा स्वतःचे निकाल पाहण्यासाठी विद्यार्थी खात्यात Login करा.</p>
+    </div>
+    <button class="home-quick-button" type="button" onclick="openStudentLoginFromHome()">Student Login</button>
+  </div>
+</section>
+
+
 <!-- FULL NEWS DISPLAY -->
 <div id="selectedNews" style="display:none;">
   <h3 id="selectedNewsTitle"></h3>
@@ -593,17 +606,7 @@ button:hover {
   <button type="button" onclick="selectPoliceTrySeries()" style="margin-top:10px;background:#d97706;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer;">फक्त ₹1 मध्ये Try Test सुरू करा →</button>
 </div>
 
-<!-- QUICK ACCESS: STUDENT LOGIN ONLY -->
-<section class="home-quick-access" aria-label="विद्यार्थी प्रवेश">
-  <div class="home-quick-card">
-    <div class="home-quick-icon">🎓</div>
-    <div class="home-quick-copy">
-      <h3>Student Login / Register</h3>
-      <p>टेस्ट देण्यासाठी किंवा स्वतःचे निकाल पाहण्यासाठी विद्यार्थी खात्यात Login करा.</p>
-    </div>
-    <button class="home-quick-button" type="button" onclick="openStudentLoginFromHome()">Student Login</button>
-  </div>
-</section>
+
 
 <script>
 // Reliable fallback for exam-card buttons; independent of the main page scripts.
