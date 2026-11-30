@@ -599,6 +599,9 @@ button:hover {
 <script>
 // Reliable fallback for exam-card buttons; independent of the main page scripts.
 window.openExamHubDirect = function (examKey, examTitle) {
+  // SSC आणि Railway साठी स्वतंत्र अभ्यास केंद्र पेज उघडा.
+  if (examKey === "railway") { window.location.href = "railway.html"; return; }
+  if (examKey === "ssc" || examKey === "sscchsl" || examKey === "ssccgl") { window.location.href = "ssc.html"; return; }
   try { activeExamKey = examKey; } catch (e) {}
   const home = document.getElementById("homeSections");
   const grid = home ? home.querySelector(".test-series-grid") : null;
