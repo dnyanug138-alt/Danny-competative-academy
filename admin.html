@@ -647,14 +647,69 @@ function parseBulkQuestions(){
 }
 function previewBulkQuestions(){
   const msg=document.getElementById("bulkMessage"),box=document.getElementById("bulkPreview");
-  try{bulkPreviewData=parseBulkQuestions();const bad=bulkPreviewData.filter(q=>!q.question||!q.A||!q.B||!q.C||!q.D||!["A","B","C","D"].includes(q.answer));
-    msg.innerText=bad.length?`⚠️ ${bulkPreviewData.length} पैकी ${bad.length} प्रश्न तपासा.`:`✅ ${bulkPreviewData.length} प्रश्न Recheck साठी तयार.`;
-    let html=`<div class="item"><b>Preview: ${bulkPreviewData.length} प्रश्न</b></div>`;
-    bulkPreviewData.forEach(q=>{html+=`<div class="item"><b>${q.questionNumber}. ${escapeHtmlAdmin(q.question)}</b><br>A) ${escapeHtmlAdmin(q.A)}<br>B) ${escapeHtmlAdmin(q.B)}<br>C) ${escapeHtmlAdmin(q.C)}<br>D) ${escapeHtmlAdmin(q.D)}<br><span class="small">Correct: ${q.answer} ${q.explanation?"• "+escapeHtmlAdmin(q.explanation):""}</span></div>`});
-    box.innerHTML=html;
-  }catch(e){msg.innerText="❌ "+e.message;box.innerHTML="";bulkPreviewData=[];}
+  try{
+    bulkPreviewData=parseBulkQuestions();
+    renumberBulkQuestions();
+    renderBulkPreview();
+  }catch(e){
+    msg.innerText="❌ "+e.message;
+    box.innerHTML="";
+    bulkPreviewData=[];
+  }
 }
+
+function renumberBulkQuestions(){
+  bulkPreviewData.forEach((q,i)=>q.questionNumber=i+1);
+}
+
+function renderBulkPreview(){
+  const msg=document.getElementById("bulkMessage"),box=document.getElementById("bulkPreview");
+  const bad=bulkPreviewData.filter(q=>!q.question||!q.A||!q.B||!q.C||!q.D||!["A","B","C","D"].includes(q.answer));
+  msg.innerText=bad.length?`⚠️ ${bulkPreviewData.length} पैकी ${bad.length} प्रश्न तपासा.`:`✅ ${bulkPreviewData.length} प्रश्न Recheck साठी तयार.`;
+  let html=`<div class="item"><b>Preview: ${bulkPreviewData.length} प्रश्न</b><br><span class="small">Save करण्यापूर्वी प्रत्येक प्रश्न Edit किंवा Delete करू शकता.</span></div>`;
+  bulkPreviewData.forEach((q,index)=>{
+    html+=`<div class="item" id="bulkQuestionItem_${index}">
+      <b>${q.questionNumber}. ${escapeHtmlAdmin(q.question)}</b><br>
+      A) ${escapeHtmlAdmin(q.A)}<br>
+      B) ${escapeHtmlAdmin(q.B)}<br>
+      C) ${escapeHtmlAdmin(q.C)}<br>
+      D) ${escapeHtmlAdmin(q.D)}<br>
+      <span class="small">Correct: ${escapeHtmlAdmin(q.answer)} ${q.explanation?"• "+escapeHtmlAdmin(q.explanation):""}</span><br>
+      <button type="button" onclick="editBulkQuestion(${index})">✏️ Edit</button>
+      <button type="button" class="delete-btn" onclick="deleteBulkQuestion(${index})">🗑️ Delete</button>
+    </div>`;
+  });
+  box.innerHTML=html;
+}
+
+function editBulkQuestion(index){
+  const q=bulkPreviewData[index];
+  if(!q)return;
+  const question=prompt("प्रश्न Edit करा:",q.question);
+  if(question===null)return;
+  const A=prompt("पर्याय A:",q.A); if(A===null)return;
+  const B=prompt("पर्याय B:",q.B); if(B===null)return;
+  const C=prompt("पर्याय C:",q.C); if(C===null)return;
+  const D=prompt("पर्याय D:",q.D); if(D===null)return;
+  const answer=prompt("योग्य उत्तर फक्त A / B / C / D:",q.answer); if(answer===null)return;
+  const explanation=prompt("स्पष्टीकरण:",q.explanation||""); if(explanation===null)return;
+  const normalizedAnswer=answer.trim().toUpperCase();
+  if(!["A","B","C","D"].includes(normalizedAnswer)){alert("योग्य उत्तर A, B, C किंवा D असावे.");return;}
+  bulkPreviewData[index]={...q,question:question.trim(),A:A.trim(),B:B.trim(),C:C.trim(),D:D.trim(),answer:normalizedAnswer,explanation:explanation.trim()};
+  renderBulkPreview();
+}
+
+function deleteBulkQuestion(index){
+  const q=bulkPreviewData[index];
+  if(!q)return;
+  if(!confirm(`प्रश्न ${q.questionNumber} Delete करायचा आहे का?\n\n${q.question}`))return;
+  bulkPreviewData.splice(index,1);
+  renumberBulkQuestions();
+  renderBulkPreview();
+}
+
 function escapeHtmlAdmin(v){return String(v||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+
 async function saveBulkQuestions(){
   const msg=document.getElementById("bulkMessage");
   try{
