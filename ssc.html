@@ -25,6 +25,13 @@
     .item{background:#f0f6ff;border-radius:12px;padding:16px} .btn{display:inline-block;background:#0d5ea8;color:white;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold;margin:6px 8px 0 0}
     .btn.alt{background:#e8f1fb;color:#123d70} footer{text-align:center;padding:24px;color:#53677f} a{color:#075da8}
   </style>
+  <style>
+/* Prayag Study Hub - dynamic exam plans */
+.exam-center{max-width:1100px;margin:22px auto;padding:0 15px}.exam-nav{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.exam-nav a{display:inline-block;text-decoration:none;background:#fff;color:#174f87;border:1px solid #d6e3f2;border-radius:10px;padding:9px 13px;font-weight:700;box-shadow:0 3px 10px #102b5008}.plan-panel,.pay-panel,.feature-panel{background:#fff;border:1px solid #dbe5f0;border-radius:18px;padding:21px;margin:16px 0;box-shadow:0 8px 24px #102b500b}.plan-panel{background:linear-gradient(145deg,#fff,#f2f8ff)}.plan-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.plan-heading h2{margin:0;color:#123d70}.live-label{padding:6px 11px;border-radius:30px;background:#e8f8ef;color:#087d58;font-size:12px;font-weight:800}.plan-status{padding:12px 14px;border-radius:11px;background:#f3f7fc;color:#42556d;border:1px solid #e2eaf3;margin-top:14px}.exam-plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:15px;margin-top:16px}.exam-plan-card{position:relative;overflow:hidden;background:#fff;border:1px solid #d5e2ef;border-radius:17px;padding:18px;box-shadow:0 7px 18px #123d700d;display:flex;flex-direction:column;min-height:250px}.exam-plan-card h3{margin:8px 0 4px;color:#123d70}.exam-plan-label{display:inline-flex;align-self:flex-start;border-radius:30px;background:#edf5ff;color:#205b91;padding:4px 9px;font-size:11px;font-weight:800}.exam-plan-price{font-size:32px;font-weight:900;color:#087d58;line-height:1.2;margin-top:6px}.exam-plan-days{font-size:13px;color:#64748b;font-weight:700}.exam-plan-card ul{padding-left:20px;margin:12px 0 16px;flex:1;color:#43536b;font-size:14px}.exam-plan-card li{margin:5px 0}.exam-plan-card button,.exam-pay-button{border:0;border-radius:11px;padding:12px 14px;background:linear-gradient(100deg,#1769aa,#174f87);color:#fff;font-weight:800;cursor:pointer;width:100%}.exam-plan-card.best{border:2px solid #d6a23b;background:linear-gradient(155deg,#fff8e8,#fff 62%)}.exam-plan-card.best .exam-plan-price{color:#b66b00}.exam-plan-card.best button{background:linear-gradient(100deg,#e49a16,#bb7000)}.exam-subheading{margin:24px 0 8px;color:#174f87}.pay-panel{display:none;border:2px solid #1769aa;background:linear-gradient(140deg,#fff,#f2f8ff)}.pay-panel label{display:block;font-weight:700;margin:12px 0 5px}.pay-panel input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}.exam-small{font-size:13px;color:#64748b}.exam-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-top:14px}.exam-info-tile{border:1px solid #e0eaf4;background:#f8fbff;border-radius:13px;padding:13px}.exam-info-tile strong{display:block;color:#174f87;margin-bottom:3px}.exam-info-tile span{font-size:13px;color:#64748b}.exam-section-status{font-size:13px;color:#64748b;margin:8px 0 0}@media(max-width:560px){.exam-center{padding:0 10px}.plan-panel,.pay-panel,.feature-panel{padding:15px}.exam-plan-grid{grid-template-columns:1fr}}
+</style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <header>
@@ -32,6 +39,12 @@
   <p>महाराष्ट्रातील विद्यार्थ्यांसाठी SSC परीक्षांचा सराव आणि अभ्यास मार्गदर्शन</p>
 </header>
 <main>
+  <div class="exam-center">
+    <nav class="exam-nav" aria-label="मुख्य नेव्हिगेशन"><a href="index.html">🏠 मुख्यपृष्ठ</a><a href="railway.html">🚆 Railway</a><a href="police-bharti.html">👮 पोलीस भरती</a><a href="bharti.html">📢 वर्तमान भरती</a><a href="result.html">🏆 निकाल</a></nav>
+    <section class="plan-panel"><div class="plan-heading"><h2>🎯 SSC साठी खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><p>SSC, SSC CHSL आणि SSC CGL साठी Admin Panel मधून Active केलेले प्लॅन्स येथे दिसतील.</p><div id="examPlanStatus" class="plan-status">SSC Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
+    <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan" style="font-weight:700;color:#123d70"></p><div class="plan-status"><strong>UPI ID:</strong> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतरच Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button><p id="examPaymentMessage" role="status"></p></section>
+    <section class="feature-panel"><h2>📘 SSC Test Series मध्ये काय मिळेल?</h2><div class="exam-info-grid"><div class="exam-info-tile"><strong>📝 Online Mock Tests</strong><span>परीक्षेच्या तयारीसाठी सराव</span></div><div class="exam-info-tile"><strong>📊 Performance Analysis</strong><span>निकाल व कामगिरीचा आढावा</span></div><div class="exam-info-tile"><strong>📚 Exam-wise Plans</strong><span>SSC, CHSL आणि CGL चे स्वतंत्र प्लॅन्स</span></div><div class="exam-info-tile"><strong>🔐 सुरक्षित प्रवेश</strong><span>Payment Admin मंजुरीनंतरच प्रवेश</span></div></div></section>
+  </div>
   <section class="panel">
     <h2>Prayag Study Hub वर SSC परीक्षेची तयारी करा</h2>
     <p><strong>Prayag Study Hub</strong> हे स्पर्धा परीक्षांचा ऑनलाइन सराव करण्यासाठीचे मराठी अभ्यास व्यासपीठ आहे. SSC परीक्षांची तयारी करणाऱ्या विद्यार्थ्यांना येथे उपलब्ध ऑनलाइन टेस्ट सिरीज, Mock Test आणि अभ्यास विभागाचा उपयोग करता येतो.</p>
@@ -69,5 +82,41 @@
   <p>इतर परीक्षांसाठी: <a href="https://dnyanug138-alt.github.io/Prayag-Study-Hub/railway.html">Railway मराठी टेस्ट व तयारी</a> · <a href="https://dnyanug138-alt.github.io/Prayag-Study-Hub/">पोलीस भरती, तलाठी आणि MPSC</a></p>
 </main>
 <footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
+<script>window.EXAM_PLAN_KEYS=["ssc","sscchsl","ssccgl"];
+
+const examFirebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+if(!firebase.apps.length) firebase.initializeApp(examFirebaseConfig);
+const examAuth=firebase.auth(), examDb=firebase.firestore();
+let selectedExamPlan=null;
+const examMeta={
+  ssc:{name:"SSC",exam:"SSC",label:"SSC"},
+  sscchsl:{name:"SSC CHSL",exam:"SSC CHSL",label:"SSC CHSL"},
+  ssccgl:{name:"SSC CGL",exam:"SSC CGL",label:"SSC CGL"},
+  railway:{name:"Railway भरती",exam:"Railway",label:"Railway"}
+};
+function createExamPlanCard(plan){
+  const card=document.createElement('article');card.className='exam-plan-card'+(Number(plan.price)>=399?' best':'');
+  const badge=document.createElement('span');badge.className='exam-plan-label';badge.textContent=Number(plan.price)>=399?'BEST VALUE':'ACTIVE PLAN';
+  const title=document.createElement('h3');title.textContent=plan.name||plan.planId||'Test Series Plan';
+  const price=document.createElement('div');price.className='exam-plan-price';price.textContent='₹'+plan.price;
+  const days=document.createElement('div');days.className='exam-plan-days';days.textContent=plan.days+' दिवस वैधता';
+  const list=document.createElement('ul');const features=plan.features.length?plan.features:['संबंधित परीक्षेची ऑनलाइन टेस्ट सिरीज','Admin मंजुरीनंतर प्रवेश सुरू होईल'];
+  features.forEach(item=>{const li=document.createElement('li');li.textContent=String(item);list.appendChild(li)});
+  const button=document.createElement('button');button.type='button';button.textContent='हा Plan निवडा';button.addEventListener('click',()=>chooseExamPlan(plan));
+  card.append(badge,title,price,days,list,button);return card;
+}
+async function loadExamPlans(){
+  const keys=window.EXAM_PLAN_KEYS;const root=document.getElementById('examPlanSections');const status=document.getElementById('examPlanStatus');root.innerHTML='';
+  try{
+    const groups=await Promise.all(keys.map(async key=>{const snap=await examDb.collection('premiumOffers').where('examKey','==',key).get();const plans=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:key,planId:d.planId||'',name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:examMeta[key].name,exam:examMeta[key].exam})});plans.sort((a,b)=>a.price-b.price);return {key,plans}}));
+    let total=0;groups.forEach(group=>{const section=document.createElement('section');const h=document.createElement('h3');h.className='exam-subheading';h.textContent=examMeta[group.key].label+' टेस्ट सिरीज';section.appendChild(h);const grid=document.createElement('div');grid.className='exam-plan-grid';if(!group.plans.length){const p=document.createElement('p');p.className='plan-status';p.textContent='या विभागासाठी सध्या Active Plan उपलब्ध नाही. Admin Panel मधून '+examMeta[group.key].label+' Plan तयार करून Active करा.';section.appendChild(p)}else{group.plans.forEach(plan=>grid.appendChild(createExamPlanCard(plan)));section.appendChild(grid);total+=group.plans.length}root.appendChild(section)});
+    status.textContent=total+' Active Plans उपलब्ध. प्लॅनची किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
+  }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore premiumOffers वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
+}
+function chooseExamPlan(plan){if(!examAuth.currentUser){alert('Plan निवडण्यासाठी आधी Student Login करा.');window.location.href='index.html#studentAuthPanel';return}selectedExamPlan=plan;document.getElementById('examChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';document.getElementById('examPurchaseBox').style.display='block';document.getElementById('examPaymentMessage').textContent='';document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});}
+async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
+examAuth.onAuthStateChanged(user=>{const nav=document.querySelector('.exam-nav');if(nav&&user&&!document.getElementById('examStudentLink')){const a=document.createElement('a');a.id='examStudentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}});
+loadExamPlans();
+</script>
 </body>
 </html>
