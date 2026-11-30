@@ -196,7 +196,7 @@ async function startPoliceFreeTest(testNumber){
   try{
     const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
     const questions=[];
-    snap.forEach(doc=>{const d=doc.data()||{};if(Number(d.testNumber)===Number(testNumber) && d.active!==false)questions.push({...d,_id:doc.id});});
+    snap.forEach(doc=>{const d=doc.data()||{};const savedType=String(d.testType||d.category||'free').toLowerCase();if(savedType==='free' && Number(d.testNumber)===Number(testNumber) && d.active!==false)questions.push({...d,_id:doc.id});});
     questions.sort((a,b)=>(Number(a.questionNumber)||Number(a.order)||0)-(Number(b.questionNumber)||Number(b.order)||0));
     if(!questions.length){box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून Admin Panel मधून जोडलेले किंवा Publish केलेले नाहीत. कृपया नंतर पुन्हा प्रयत्न करा.</p>';status.textContent='ही टेस्ट मोफत आहे; मात्र प्रश्न उपलब्ध झाल्यानंतरच सुरू करता येईल.';return;}
     launchPoliceFreeCBT(testNumber,questions);
