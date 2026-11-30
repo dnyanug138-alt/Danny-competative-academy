@@ -619,6 +619,7 @@ window.openExamHubDirect = function (examKey, examTitle) {
   if (inlineArea) inlineArea.style.display = "none";
   hub.style.display = "block";
   hub.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (examKey === "police" && typeof window.loadPoliceTryAccess === "function") window.loadPoliceTryAccess();
 };
 </script>
 
@@ -721,6 +722,12 @@ window.openExamHubDirect = function (examKey, examTitle) {
     </div>
     <h4 id="selectedOfferExamTitle" style="margin:18px 0 8px;color:#123b68;">पोलीस भरती टेस्ट सिरीज – Plans</h4>
     <div id="examHubOfferPlans" class="offer-cards hub-offer-cards"><div class="hub-offer-loading">Plans लोड होत आहेत...</div></div>
+  </section>
+  <section id="policeTryAccessPanel" class="card" style="display:none;margin:18px 0;border:2px solid #f59e0b;background:#fffaf0;">
+    <h3>🔥 तुमची ₹1 Police Bharti Try Test Series</h3>
+    <p id="policeTryAccessStatus">Payment मंजुरीनंतर येथे तुमच्या 5 Try Tests दिसतील.</p>
+    <div id="policeTryTestsList" class="offer-cards"></div>
+    <button type="button" onclick="loadPoliceTryAccess()" style="margin-top:10px;">Access Refresh करा</button>
   </section>
   <div class="hub-section-heading category-heading"><div><span class="hub-section-kicker">STUDY ZONE</span><h3>अभ्यासाची सुविधा निवडा</h3></div></div>
   <div class="exam-category-grid">
@@ -1221,6 +1228,22 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 const studentAuth = firebase.auth();
 const studentDb = firebase.firestore();
 
+// Homepage वरील ₹1 Try Test बटण थेट Police Bharti अभ्यास केंद्र उघडते.
+window.selectPoliceTrySeries = function() {
+  if (typeof window.openExamHubDirect === "function") {
+    window.openExamHubDirect("police", "पोलीस भरती");
+  } else {
+    const hub = document.getElementById("examHub");
+    if (hub) { hub.style.display = "block"; hub.scrollIntoView({behavior:"smooth",block:"start"}); }
+    window.currentExamHubKey = "police";
+    if (typeof window.loadExamHubOffers === "function") window.loadExamHubOffers("police");
+  }
+  setTimeout(function(){
+    const title = document.getElementById("selectedOfferExamTitle");
+    if (title) title.scrollIntoView({behavior:"smooth",block:"center"});
+  }, 250);
+};
+
 // Admin Panel मधील premiumOffers मधून सध्याचे Active Plans अभ्यास केंद्रात दाखवा.
 window.currentExamHubKey = window.currentExamHubKey || "police";
 window.toggleRailwaySubseries = function() {
@@ -1259,7 +1282,20 @@ window.loadExamHubOffers = async function(examKey) {
     });
     plans.sort((a,b) => a.price - b.price);
     box.innerHTML = "";
-    if (!plans.length) {
+    // ₹1 Try Test हा Police Bharti साठी fixed special plan आहे.
+    if (key === "police") {
+      const trialPlan = {id:"police_try_test_1",name:"🔥 ₹1 Try Test Series – 5 Tests",price:1,days:0,features:["पोलीस भरतीच्या 5 CBT Try Tests","Payment Admin ने मंजूर केल्यानंतर प्रवेश सुरू होईल"],requestType:"police_try_test"};
+      const trialCard = document.createElement("article"); trialCard.className = "offer-card";
+      const trialHeading = document.createElement("h4"); trialHeading.textContent = trialPlan.name;
+      const trialPrice = document.createElement("div"); trialPrice.className = "offer-price"; trialPrice.textContent = "₹1";
+      const trialDuration = document.createElement("p"); trialDuration.textContent = "5 Try Tests • एकदाच Payment";
+      const trialFeatures = document.createElement("ul");
+      trialPlan.features.forEach(function(feature){ const li=document.createElement("li"); li.textContent=feature; trialFeatures.appendChild(li); });
+      const trialChoose = document.createElement("button"); trialChoose.type="button"; trialChoose.textContent="₹1 मध्ये Try Test सुरू करा";
+      trialChoose.addEventListener("click",function(){ window.selectPremiumPlan(trialPlan,"police"); });
+      trialCard.append(trialHeading,trialPrice,trialDuration,trialFeatures,trialChoose); box.appendChild(trialCard);
+    }
+    if (!plans.length && key !== "police") {
       box.innerHTML = '<div class="hub-offer-loading">या परीक्षेसाठी सध्या Active Plan उपलब्ध नाही. Admin Panel → Premium Offer Management मध्ये Plan Save करून Active करा.</div>';
       return;
     }
@@ -1327,11 +1363,16 @@ window.submitPremiumPaymentRequest = async function() {
       uid: user.uid,
       email: user.email || "",
       examKey: plan.examKey,
+      examName: plan.examKey === "police" ? "पोलीस भरती" : plan.examKey,
+      exam: plan.examKey === "police" ? "Police Bharti" : plan.examKey,
       planId: plan.id,
       planName: plan.name,
       amount: plan.price,
       days: plan.days,
+      durationDays: plan.days || 0,
       transactionId: txn,
+      utr: txn,
+      ...(plan.requestType ? {requestType: plan.requestType} : {}),
       status: "pending",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
@@ -1342,6 +1383,42 @@ window.submitPremiumPaymentRequest = async function() {
     if (msg) msg.textContent = "Request पाठवता आली नाही: " + (error.message || error);
   } finally {
     if (btn) btn.disabled = false;
+  }
+};
+
+// Admin मंजुरीनंतर students/{uid}.tryTestAccess मधून 5 Try Tests दाखवा.
+window.loadPoliceTryAccess = async function() {
+  const panel = document.getElementById("policeTryAccessPanel");
+  const status = document.getElementById("policeTryAccessStatus");
+  const list = document.getElementById("policeTryTestsList");
+  const user = studentAuth.currentUser;
+  if (!panel || !status || !list) return;
+  panel.style.display = "block";
+  list.innerHTML = "";
+  if (!user) { status.textContent = "Try Tests पाहण्यासाठी Student Login करा."; return; }
+  status.textContent = "तुमचा Try Test Access तपासत आहोत...";
+  try {
+    const studentDoc = await studentDb.collection("students").doc(user.uid).get();
+    const access = studentDoc.exists ? (studentDoc.data().tryTestAccess || {}).police : null;
+    if (!access || access.active !== true) {
+      status.textContent = "₹1 Payment Request पाठवल्यानंतर Admin मंजुरीची प्रतीक्षा करा. मंजुरीनंतर येथे 5 Tests दिसतील.";
+      return;
+    }
+    status.textContent = "🎉 तुमचा ₹1 Try Test Access सुरू आहे. खालील उपलब्ध Tests तुमच्यासाठी खुल्या आहेत.";
+    const snap = await studentDb.collection("testSeries").get();
+    const tests = [];
+    snap.forEach(doc => { const d=doc.data()||{}; if(d.exam==="Police Bharti" && d.testType==="trial" && d.active!==false && Number(d.testNumber)>=1 && Number(d.testNumber)<=5) tests.push({number:Number(d.testNumber),title:d.title||("Try Test "+d.testNumber),questionCount:Number(d.questionCount)||0,duration:Number(d.duration)||0}); });
+    tests.sort((a,b)=>a.number-b.number);
+    if (!tests.length) { status.textContent += " Admin Panel → Test Series Management मध्ये Police Bharti साठी Trial Test 1 ते 5 तयार व Publish करा."; return; }
+    tests.forEach(test => {
+      const card=document.createElement("article"); card.className="offer-card";
+      const h=document.createElement("h4"); h.textContent="Test "+test.number+" – "+test.title;
+      const meta=document.createElement("p"); meta.textContent=(test.questionCount?test.questionCount+" प्रश्न":"प्रश्नसंख्या Admin Panel मध्ये सेट करा")+(test.duration?" • "+test.duration+" मिनिटे":"");
+      const state=document.createElement("p"); state.textContent="Access मंजूर • Test Series उपलब्ध";
+      card.append(h,meta,state); list.appendChild(card);
+    });
+  } catch(error) {
+    status.textContent = "Try Test Access तपासता आला नाही: " + (error.message || error);
   }
 };
 
@@ -1523,6 +1600,7 @@ function goToStudentTestSeries() {
   // Dashboard मधून थेट Test Series / Plans विभाग उघडा.
   if (typeof window.openExamHubDirect === "function") {
     window.openExamHubDirect("police", "पोलीस भरती");
+    if (typeof window.loadPoliceTryAccess === "function") window.loadPoliceTryAccess();
     return;
   }
   const hub = document.getElementById("examHub");
