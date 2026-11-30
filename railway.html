@@ -117,7 +117,7 @@
   </section>
 </main>
 <footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
-<script>window.EXAM_PLAN_KEYS=["railway"];
+<script>window.EXAM_PLAN_KEYS=["railway_group_d","railway_ntpc_ug","railway_ntpc_graduate","railway_rpf","railway_alp","railway_technician","railway"];
 
 const examFirebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length) firebase.initializeApp(examFirebaseConfig);
@@ -127,7 +127,13 @@ const examMeta={
   ssc:{name:"SSC",exam:"SSC",label:"SSC"},
   sscchsl:{name:"SSC CHSL",exam:"SSC CHSL",label:"SSC CHSL"},
   ssccgl:{name:"SSC CGL",exam:"SSC CGL",label:"SSC CGL"},
-  railway:{name:"Railway भरती",exam:"Railway",label:"Railway"}
+  railway_group_d:{name:"RRB Group D",exam:"Railway",label:"RRB Group D"},
+  railway_ntpc_ug:{name:"RRB NTPC UG",exam:"Railway",label:"RRB NTPC UG"},
+  railway_ntpc_graduate:{name:"RRB NTPC Graduate",exam:"Railway",label:"RRB NTPC Graduate"},
+  railway_rpf:{name:"RPF",exam:"Railway",label:"RPF"},
+  railway_alp:{name:"RRB ALP",exam:"Railway",label:"RRB ALP"},
+  railway_technician:{name:"RRB Technician",exam:"Railway",label:"RRB Technician"},
+  railway:{name:"Railway General",exam:"Railway",label:"Railway General"}
 };
 function createExamPlanCard(plan){
   const card=document.createElement('article');card.className='exam-plan-card'+(Number(plan.price)>=399?' best':'');
