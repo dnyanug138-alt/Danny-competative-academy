@@ -506,6 +506,32 @@ button:hover {
   ]
 }
 </script>
+
+<style id="responsive-layout-audit-fix">
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;max-width:100%;overflow-x:hidden}
+img,video,iframe{max-width:100%;height:auto}
+.container,#homeSections,#courses,#coursesSecondary,#studentAuthPanel,.notice-board,.premium-section,.welcome-section,#latestNewsSection,.home-quick-access,.test-series-grid,#examHub{box-sizing:border-box;width:min(100% - 32px,1320px)!important;max-width:1320px!important;margin-left:auto!important;margin-right:auto!important}
+.card,.test-card,.premium-card,.home-quick-card{min-width:0;max-width:100%;}
+#courses,.test-series-grid,.premium-plans,.offer-exam-grid,.offer-cards{min-width:0;}
+input,select,textarea,button{max-width:100%;font:inherit}
+.site-header nav,.home-quick-access,.premium-plans{flex-wrap:wrap}
+@media(max-width:700px){
+  .container,#homeSections,#courses,#coursesSecondary,#studentAuthPanel,.notice-board,.premium-section,.welcome-section,#latestNewsSection,.home-quick-access,.test-series-grid,#examHub{width:calc(100% - 20px)!important;padding-left:10px;padding-right:10px}
+  #courses{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .test-series-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .test-series-grid .card,.card{width:100%!important;max-width:100%!important;margin-left:0;margin-right:0}
+  .premium-plans{display:flex;flex-direction:column;align-items:stretch;width:100%}
+  .premium-card{width:100%!important;max-width:100%!important}
+  .site-header{padding-left:12px;padding-right:12px}
+  .site-header nav{justify-content:center;gap:8px}
+  .site-header nav a{font-size:13px;padding:8px 10px}
+  h1{overflow-wrap:anywhere}
+}
+@media(max-width:380px){.test-series-grid{grid-template-columns:minmax(0,1fr)} }
+</style>
+
 </head>
 
 <body>
