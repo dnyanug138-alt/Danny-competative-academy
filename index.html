@@ -716,9 +716,17 @@ window.openExamHubDirect = function (examKey, examTitle) {
     </div>
     <div class="offer-exam-grid">
       <button type="button" onclick="selectOfferExam('police','पोलीस भरती टेस्ट सिरीज')">👮 पोलीस भरती टेस्ट सिरीज</button>
-      <button type="button" onclick="selectOfferExam('railway','रेल्वे भरती टेस्ट सिरीज')">🚆 रेल्वे भरती टेस्ट सिरीज</button>
+      <button type="button" onclick="toggleRailwaySubseries()">🚆 रेल्वे भरती टेस्ट सिरीज</button>
       <button type="button" onclick="selectOfferExam('delhipolice','दिल्ली पोलिस टेस्ट सिरीज')">🚔 दिल्ली पोलिस टेस्ट सिरीज</button>
       <button type="button" onclick="selectOfferExam('saralseva','सरळसेवा टेस्ट सिरीज')">🏛️ सरळसेवा टेस्ट सिरीज</button>
+    </div>
+    <div id="railwaySubseriesPanel" class="offer-exam-grid" style="display:none;margin-top:12px;">
+      <button type="button" onclick="selectOfferExam('railway_ntpc_ug','RRB NTPC UG')">📘 RRB NTPC UG</button>
+      <button type="button" onclick="selectOfferExam('railway_ntpc_graduate','RRB NTPC Graduate')">🎓 RRB NTPC Graduate</button>
+      <button type="button" onclick="selectOfferExam('railway_group_d','RRB Group D')">🚉 RRB Group D</button>
+      <button type="button" onclick="selectOfferExam('railway_alp','RRB ALP')">🚆 RRB ALP</button>
+      <button type="button" onclick="selectOfferExam('railway_rpf','RPF')">🛡️ RPF</button>
+      <button type="button" onclick="selectOfferExam('railway_technician','RRB Technician')">🔧 RRB Technician</button>
     </div>
     <h4 id="selectedOfferExamTitle" style="margin:18px 0 8px;color:#123b68;">पोलीस भरती टेस्ट सिरीज – Plans</h4>
     <div id="examHubOfferPlans" class="offer-cards hub-offer-cards"><div class="hub-offer-loading">Plans लोड होत आहेत...</div></div>
@@ -1224,8 +1232,15 @@ const studentDb = firebase.firestore();
 
 // Admin Panel मधील premiumOffers मधून सध्याचे Active Plans अभ्यास केंद्रात दाखवा.
 window.currentExamHubKey = window.currentExamHubKey || "police";
+window.toggleRailwaySubseries = function() {
+  const panel = document.getElementById("railwaySubseriesPanel");
+  if (!panel) return;
+  panel.style.display = panel.style.display === "none" ? "grid" : "none";
+};
 window.selectOfferExam = function(examKey, examTitle) {
   window.currentExamHubKey = examKey;
+  const railwayPanel = document.getElementById("railwaySubseriesPanel");
+  if (railwayPanel && !String(examKey).startsWith("railway_")) railwayPanel.style.display = "none";
   const title = document.getElementById("selectedOfferExamTitle");
   if (title) title.textContent = examTitle + " – Plans";
   window.loadExamHubOffers(examKey);
@@ -1236,7 +1251,9 @@ window.loadExamHubOffers = async function(examKey) {
   const key = examKey || window.currentExamHubKey || "police";
   const examNames = {
     police:"पोलीस भरती", delhipolice:"दिल्ली पोलिस", talathi:"तलाठी भरती", saralseva:"सरळसेवा",
-    health:"आरोग्य सेवक", railway:"रेल्वे भरती", ssc:"SSC",
+    health:"आरोग्य सेवक", railway:"रेल्वे भरती", railway_ntpc_ug:"RRB NTPC UG",
+    railway_ntpc_graduate:"RRB NTPC Graduate", railway_group_d:"RRB Group D",
+    railway_alp:"RRB ALP", railway_rpf:"RPF", railway_technician:"RRB Technician", ssc:"SSC",
     sscchsl:"SSC CHSL", ssccgl:"SSC CGL", groupc:"Combined Group C",
     mpsc:"MPSC", banking:"Banking"
   };
