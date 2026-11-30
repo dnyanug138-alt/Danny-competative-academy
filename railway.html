@@ -55,6 +55,30 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style id="responsive-layout-audit-fix">
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+img,video,iframe{max-width:100%;height:auto}
+main{width:100%!important;max-width:1100px!important;margin-left:auto!important;margin-right:auto!important;padding-left:16px;padding-right:16px}
+.exam-center{width:100%!important;max-width:1100px!important;margin-left:auto!important;margin-right:auto!important;min-width:0}
+.grid,.exam-info-grid,.exam-plan-grid,.plan-grid,.info-grid{min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.grid>.item,.exam-plan-card,.exam-info-tile,.plan{min-width:0;max-width:100%;overflow-wrap:anywhere}
+input,select,textarea,button{max-width:100%;font:inherit}
+@media(max-width:700px){
+  header{padding-left:12px;padding-right:12px}
+  main{padding-left:10px;padding-right:10px}
+  .exam-center,.wrap{width:100%!important;padding-left:10px!important;padding-right:10px!important}
+  .plan-panel,.pay-panel,.feature-panel,.intro,.info,.plans-panel,.purchase{padding:15px}
+  .exam-plan-grid,.plan-grid,.grid,.exam-info-grid,.info-grid{grid-template-columns:minmax(0,1fr)}
+  .plan-heading,.plans-top{align-items:flex-start}
+  .exam-nav,.nav{gap:7px}
+  .exam-nav a,.nav a{padding:8px 10px;font-size:13px}
+  h1{font-size:clamp(21px,6vw,30px);overflow-wrap:anywhere}
+  h2{font-size:clamp(18px,5vw,24px)}
+}
+</style>
+
 </head>
 <body>
 <header>
@@ -117,7 +141,7 @@
   </section>
 </main>
 <footer>© Prayag Study Hub – मराठी स्पर्धा परीक्षा अभ्यास व्यासपीठ</footer>
-<script>window.EXAM_PLAN_KEYS=["railway_group_d","railway_ntpc_ug","railway_ntpc_graduate","railway_rpf","railway_alp","railway_technician","railway"];
+<script>window.EXAM_PLAN_KEYS=["railway"];
 
 const examFirebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
 if(!firebase.apps.length) firebase.initializeApp(examFirebaseConfig);
@@ -127,13 +151,7 @@ const examMeta={
   ssc:{name:"SSC",exam:"SSC",label:"SSC"},
   sscchsl:{name:"SSC CHSL",exam:"SSC CHSL",label:"SSC CHSL"},
   ssccgl:{name:"SSC CGL",exam:"SSC CGL",label:"SSC CGL"},
-  railway_group_d:{name:"RRB Group D",exam:"Railway",label:"RRB Group D"},
-  railway_ntpc_ug:{name:"RRB NTPC UG",exam:"Railway",label:"RRB NTPC UG"},
-  railway_ntpc_graduate:{name:"RRB NTPC Graduate",exam:"Railway",label:"RRB NTPC Graduate"},
-  railway_rpf:{name:"RPF",exam:"Railway",label:"RPF"},
-  railway_alp:{name:"RRB ALP",exam:"Railway",label:"RRB ALP"},
-  railway_technician:{name:"RRB Technician",exam:"Railway",label:"RRB Technician"},
-  railway:{name:"Railway General",exam:"Railway",label:"Railway General"}
+  railway:{name:"Railway भरती",exam:"Railway",label:"Railway"}
 };
 function createExamPlanCard(plan){
   const card=document.createElement('article');card.className='exam-plan-card'+(Number(plan.price)>=399?' best':'');
