@@ -1275,8 +1275,18 @@ function redirectAfterStudentAuth() {
   try {
     const params = new URLSearchParams(window.location.search);
     const returnTo = params.get("returnTo");
-    if (returnTo) { window.location.href = returnTo; return true; }
-  } catch (e) {}
+    if (returnTo) {
+      window.location.replace(returnTo);
+      return true;
+    }
+    // URL parameter हरवला तरी निवडलेली Police Free Test परत उघडा.
+    const pendingTest = localStorage.getItem("prayagPendingPoliceFreeTest");
+    if (pendingTest && Number(pendingTest) >= 1 && Number(pendingTest) <= 30) {
+      localStorage.removeItem("prayagPendingPoliceFreeTest");
+      window.location.replace("police-bharti.html?freeTest=" + encodeURIComponent(pendingTest) + "#free-tests");
+      return true;
+    }
+  } catch (e) { console.warn("Student test redirect:", e); }
   return false;
 }
 
