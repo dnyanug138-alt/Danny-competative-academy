@@ -234,6 +234,13 @@ table{max-width:100%}
   <div id="mcqMessage" class="message"></div>
 
   <hr>
+  <div class="admin-note" style="border-left-color:#16803c;background:#f0fdf4">
+    <h3 style="margin:0 0 6px;color:#166534">👮 जुने Police Bharti Free प्रश्न — Test 1 मध्ये जोडा</h3>
+    <p class="small" style="margin:4px 0 10px">जुन्या पद्धतीने सेव्ह झालेले Police Bharti Free प्रश्न ज्यांना Test Number दिलेला नाही, ते Test Series मधील Free Test 1 मध्ये क्रमाने जोडले जातील. आधी Preview करा; आधीच Test 1 ते 30 मध्ये असलेले प्रश्न बदलले जाणार नाहीत.</p>
+    <button type="button" onclick="previewLegacyPoliceFreeQuestions()">🔎 जुने प्रश्न किती आहेत ते पहा</button>
+    <button type="button" style="background:#16803c" onclick="migrateLegacyPoliceFreeQuestionsToTest1()">✅ जुने प्रश्न Free Test 1 मध्ये जोडा</button>
+    <p id="legacyPoliceFreeMigrationMessage" class="message" aria-live="polite"></p>
+  </div>
   <h3>📋 प्रश्न व्यवस्थापन — Filter करून प्रश्न शोधा</h3>
   <p class="small">230 प्रश्नांमधून कोणत्या परीक्षेचे, Free / Paid / Try Test आणि कोणत्या Test क्रमांकाचे प्रश्न आहेत ते इथून वेगळे पाहता येतील.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end">
@@ -748,6 +755,58 @@ async function addMCQ(){
     msg.innerText = "Save Error: " + error.message;
     console.error(error);
   }
+}
+
+// LEGACY POLICE FREE QUESTIONS: move only unassigned legacy docs into Free Test 1.
+function isPoliceFreeQuestionData(d){
+  const savedType=String(d.testType||d.category||"free").toLowerCase();
+  return d.exam==="Police Bharti" && savedType==="free";
+}
+async function previewLegacyPoliceFreeQuestions(){
+  const msg=document.getElementById("legacyPoliceFreeMigrationMessage");
+  msg.textContent="जुने प्रश्न तपासत आहोत...";
+  try{
+    const snap=await db.collection("mcqQuestions").get();
+    let legacy=0,alreadyTest1=0,alreadySeries=0;
+    snap.forEach(doc=>{
+      const d=doc.data()||{}; if(!isPoliceFreeQuestionData(d))return;
+      const n=Number(d.testNumber);
+      if(Number.isInteger(n)&&n>=1&&n<=30){alreadySeries++;if(n===1)alreadyTest1++;}
+      else legacy++;
+    });
+    msg.textContent=`जुने Test Number नसलेले / चुकीचा क्रमांक असलेले Free प्रश्न: ${legacy}. आधीपासून Free Test 1 मध्ये: ${alreadyTest1}. Free Test 1 ते 30 मध्ये आधीपासून: ${alreadySeries}. फक्त ${legacy} जुने प्रश्न Test 1 मध्ये हलवले जातील.`;
+  }catch(e){msg.textContent="प्रश्न तपासता आले नाहीत: "+e.message;}
+}
+async function migrateLegacyPoliceFreeQuestionsToTest1(){
+  const msg=document.getElementById("legacyPoliceFreeMigrationMessage");
+  try{
+    msg.textContent="जुने प्रश्न तपासत आहोत...";
+    const snap=await db.collection("mcqQuestions").get();
+    const legacy=[];let maxNumber=0;
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      if(!isPoliceFreeQuestionData(d))return;
+      const n=Number(d.testNumber);
+      if(Number.isInteger(n)&&n>=1&&n<=30){if(n===1)maxNumber=Math.max(maxNumber,Number(d.questionNumber)||0);return;}
+      legacy.push({id:doc.id,data:d});
+    });
+    legacy.sort((a,b)=>(Number(a.data.questionNumber)||Number(a.data.order)||0)-(Number(b.data.questionNumber)||Number(b.data.order)||0));
+    if(!legacy.length){msg.textContent="हलवण्यासाठी जुने / Test Number नसलेले Police Bharti Free प्रश्न सापडले नाहीत. आधीपासून क्रमांक 1 ते 30 मध्ये असलेले प्रश्न तसेच आहेत.";return;}
+    if(!confirm(`${legacy.length} जुने Police Bharti Free प्रश्न Free Test 1 मध्ये जोडायचे? आधीपासून Test 1 मध्ये असलेले प्रश्न delete किंवा overwrite होणार नाहीत.`))return;
+    for(let start=0;start<legacy.length;start+=450){
+      const batch=db.batch();
+      legacy.slice(start,start+450).forEach((item,index)=>{
+        const questionNumber=maxNumber+start+index+1;
+        batch.update(db.collection("mcqQuestions").doc(item.id),{
+          exam:"Police Bharti",testType:"free",category:"free",testNumber:1,questionNumber,
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+      await batch.commit();
+    }
+    msg.textContent=`यशस्वी! ${legacy.length} जुने प्रश्न Police Bharti → Free Test 1 मध्ये जोडले. आता Filter: Police Bharti → Free → Test 1 निवडून पाहा.`;
+    await loadMCQQuestions();
+  }catch(e){msg.textContent="जुने प्रश्न हलवताना त्रुटी: "+e.message;console.error(e);}
 }
 
 let cachedMCQQuestions = [];
