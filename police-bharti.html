@@ -74,13 +74,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
   </section>
   <section id="free-tests" class="free-series-panel">
     <h2>🎁 पोलीस भरती – 30 मोफत टेस्ट सिरीज</h2>
-    <p class="muted">टेस्ट क्रमांक 1 ते 30 सर्व विद्यार्थ्यांसाठी मोफत आहेत. टेस्ट सुरू करण्यापूर्वी Student Login आवश्यक आहे.</p>
-    <div id="freeSeriesStatus" class="free-status" role="status">30 मोफत टेस्ट सिरीज लोड होत आहेत...</div>
-    <div id="freeLoginBox" class="free-login-box">
-      <strong>टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.</strong>
-      <p class="small">Login / Register केल्यानंतर तुम्हाला याच मोफत टेस्ट विभागात परत आणले जाईल.</p>
-      <button class="primary" type="button" onclick="goToStudentLoginForFreeTest()">Student Login / Register करा</button>
-    </div>
+    <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
     <div id="freeTestSeriesGrid" class="free-series-grid"></div>
     <div id="freeCbtBox" class="cbt-free-box"></div>
   </section>
@@ -184,8 +178,7 @@ function buildFreeTestCards(){
 async function startPoliceFreeTest(testNumber){
   const user=auth.currentUser;
   if(!user){
-    const box=document.getElementById('freeLoginBox');if(box)box.style.display='block';
-    const status=document.getElementById('freeSeriesStatus');if(status)status.textContent='टेस्ट सुरू करण्यासाठी आधी Student Login करा.';
+    // टेस्ट निवडताच Login पेज उघडा; Login नंतर याच निवडलेल्या टेस्टकडे परत येईल.
     const target='police-bharti.html?freeTest='+encodeURIComponent(testNumber)+'#free-tests';
     window.location.href='index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel';
     return;
@@ -243,8 +236,7 @@ buildFreeTestCards();
 auth.onAuthStateChanged(user=>{
   const nav=document.querySelector('.nav');
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
-  const loginBox=document.getElementById('freeLoginBox');if(loginBox)loginBox.style.display=user?'none':'block';
-  const status=document.getElementById('freeSeriesStatus');if(status)status.textContent=user?'Login यशस्वी. खालील 30 मोफत टेस्टपैकी कोणतीही टेस्ट निवडा.':'30 मोफत टेस्ट उपलब्ध आहेत. टेस्ट सुरू करण्यासाठी Student Login आवश्यक आहे.';
+  const status=document.getElementById('freeSeriesStatus');if(status)status.textContent='';
   if(user){const n=Number(new URLSearchParams(window.location.search).get('freeTest'));if(n>=1&&n<=30){setTimeout(()=>startPoliceFreeTest(n),350);}}
 });
 loadPolicePlans();
