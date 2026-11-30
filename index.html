@@ -542,23 +542,11 @@ button:hover {
     <a href="#courses">Courses</a>
     <a href="#studyGuidance">📚 अभ्यास मार्गदर्शन</a>
     <a href="#studentAuthPanel" class="student-nav-link">🎓 Student Login</a>
-    <a href="#adminLoginPage" class="admin-nav-link">🔐 Admin Login</a>
     <a href="#aboutUs">About Us</a>
 <a href="#contactUs">Contact Us</a>
   </nav>
 </header>
 
-<section id="adminLoginPage" class="container" style="max-width:520px;margin:24px auto;padding:22px;background:#fff;border:1px solid #d8e2ef;border-radius:16px;box-shadow:0 8px 24px rgba(16,43,80,.08);">
-  <h2 style="margin-top:0;color:#173b68;">🔐 Admin Login</h2>
-  <p>फक्त अधिकृत Admin ईमेलने Login करा.</p>
-  <label for="adminEmailBox">Admin Email</label>
-  <input id="adminEmailBox" type="email" autocomplete="username" placeholder="Admin Email" style="display:block;width:100%;padding:12px;margin:7px 0 12px;box-sizing:border-box;">
-  <label for="adminPassBox">Password</label>
-  <input id="adminPassBox" type="password" autocomplete="current-password" placeholder="Password" style="display:block;width:100%;padding:12px;margin:7px 0 12px;box-sizing:border-box;">
-  <button type="button" onclick="adminLogin()" style="padding:11px 18px;">Admin Login</button>
-  <button type="button" onclick="sendAdminPasswordReset()" style="padding:11px 18px;margin-left:6px;">Forgot Password</button>
-  <p id="adminLoginMessage" role="status" style="margin-bottom:0;"></p>
-</section>
 
 <!-- QUICK ACCESS: STUDENT LOGIN ONLY -->
 <section class="home-quick-access" aria-label="विद्यार्थी प्रवेश">
@@ -1619,6 +1607,20 @@ function showAuthOptions() {
       <p id="premiumPaymentMessage" role="status" style="font-weight:700;margin-top:10px;"></p>
     </div>
   </div>
+</section>
+
+
+<!-- ADMIN LOGIN: ठेवलेला शेवटचा, साधा विभाग -->
+<section id="adminLoginPage" class="container" style="max-width:420px;margin:18px auto 8px;padding:10px 14px;background:transparent;border:0;border-top:1px solid #e5e7eb;border-radius:0;box-shadow:none;color:#64748b;font-size:13px;">
+  <h2 style="margin:0 0 8px;color:#8793a3;font-size:14px;font-weight:500;">🔐 Admin Login</h2>
+  <p style="margin:0 0 8px;color:#94a3b8;font-size:12px;">फक्त अधिकृत Admin साठी</p>
+  <label for="adminEmailBox">Admin Email</label>
+  <input id="adminEmailBox" type="email" autocomplete="username" placeholder="Admin Email" style="display:block;width:100%;padding:8px;margin:5px 0 8px;box-sizing:border-box;font-size:13px;">
+  <label for="adminPassBox">Password</label>
+  <input id="adminPassBox" type="password" autocomplete="current-password" placeholder="Password" style="display:block;width:100%;padding:8px;margin:5px 0 8px;box-sizing:border-box;font-size:13px;">
+  <button type="button" onclick="adminLogin()" style="padding:7px 11px;font-size:12px;background:#eef2f7;color:#475569;border:1px solid #d8dee8;border-radius:6px;">Admin Login</button>
+  <button type="button" onclick="sendAdminPasswordReset()" style="padding:7px 11px;margin-left:6px;font-size:12px;background:transparent;color:#64748b;border:1px solid #d8dee8;border-radius:6px;">Forgot Password</button>
+  <p id="adminLoginMessage" role="status" style="margin-bottom:0;"></p>
 </section>
 
 </body>
