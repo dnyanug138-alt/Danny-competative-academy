@@ -3552,40 +3552,10 @@ async function renderExamTestList(testType) {
     snap.forEach(d=>{const x=d.data();if(x.active!==false)rows.push({id:d.id,...x});});
   }catch(e){console.warn("testSeries config load",e);}
   rows.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
-  // Free Test साठी testSeries configuration नसली/hidden असली तरी
-  // Test 1 ते 5 विद्यार्थ्यांना दिसले पाहिजेत. प्रश्न mcqQuestions मधून येतील.
-  if(!isPaid && !isTrial){
-    rows = rows.filter(r=>r.active!==false);
-    if(!rows.length){
-      for(let i=1;i<=5;i++)rows.push({
-        testNumber:i,
-        title:`Police Bharti Free Test ${i}`,
-        description:'मोफत CBT सराव परीक्षा',
-        questionCount:100,
-        duration:90,
-        marks:100,
-        negative:.25,
-        active:true
-      });
-    }
-  } else {
-    if(!rows.length && hasSavedSeries){
-      container.innerHTML='<div class="offer-note">सध्या Admin ने या प्रकारातील सर्व टेस्ट Hidden ठेवल्या आहेत.</div>';
-      return;
-    }
-    if(!rows.length){
-      const max=isTrial?5:5;
-      for(let i=1;i<=max;i++)rows.push({
-        testNumber:i,
-        title:`${isTrial?'₹1 Try':'Police Bharti'} Test ${i}`,
-        description:isTrial?'₹1 Try Test Series मधील CBT सराव परीक्षा':'Admin Panel मधून प्रश्न जोडले जातील',
-        questionCount:100,
-        duration:90,
-        marks:100,
-        negative:.25,
-        active:true
-      });
-    }
+  if(!rows.length && hasSavedSeries){container.innerHTML='<div class="offer-note">सध्या Admin ने या प्रकारातील सर्व टेस्ट Hidden ठेवल्या आहेत.</div>';return;}
+  if(!rows.length){
+    const max=isTrial?5:5;
+    for(let i=1;i<=max;i++)rows.push({testNumber:i,title:`${isTrial?'₹1 Try':'Police Bharti'} Test ${i}`,description:isTrial?'₹1 Try Test Series मधील CBT सराव परीक्षा':'Admin Panel मधून प्रश्न जोडले जातील',questionCount:100,duration:90,marks:100,negative:.25,active:true});
   }
   if(examKey==='police' && (isTrial || !isPaid)) rows=rows.filter(r=>Number(r.testNumber)>=1 && Number(r.testNumber)<=5).slice(0,5);
   const unlocked=isTrial?hasTrial:(!isPaid||hasPremium);
