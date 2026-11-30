@@ -1550,6 +1550,8 @@ async function studentSignup() {
   try {
     const credential = await studentAuth.createUserWithEmailAndPassword(email, password);
     const user = credential.user;
+    // निवडलेल्या Free Test साठी login/register झाल्यावर Firestore profile write ची वाट न पाहता परत जा.
+    if (redirectAfterStudentAuth()) return;
     await studentDb.collection("students").doc(user.uid).set({
       uid: user.uid, name: name, email: user.email,
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -1575,6 +1577,9 @@ async function studentLogin() {
   try {
     const credential = await studentAuth.signInWithEmailAndPassword(email, password);
     const user = credential.user;
+    // Login यशस्वी झाल्यावर निवडलेल्या टेस्टकडे त्वरित परत जा.
+    // Student profile read/update मध्ये permission/network error आला तरी login loop होणार नाही.
+    if (redirectAfterStudentAuth()) return;
     const studentRef = studentDb.collection("students").doc(user.uid);
     const studentSnap = await studentRef.get();
     let studentData = studentSnap.exists ? studentSnap.data() : {};
