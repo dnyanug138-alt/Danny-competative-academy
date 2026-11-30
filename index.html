@@ -631,7 +631,7 @@ window.openExamHubDirect = function (examKey, examTitle) {
     <div class="test-icon">👮</div>
     <h3>पोलीस भरती</h3>
     <p>ऑनलाइन Mock Test</p>
-    <button type="button" onclick="openExamHubDirect('police', 'पोलीस भरती')">Start Test →</button>
+    <button type="button" onclick="window.location.href='police-bharti.html'">Start Test →</button>
   </div>
 
   <div class="card test-card" id="talathiLogin">
@@ -1228,20 +1228,9 @@ if (typeof firebase !== "undefined" && !firebase.apps.length) {
 const studentAuth = firebase.auth();
 const studentDb = firebase.firestore();
 
-// Homepage वरील ₹1 Try Test बटण थेट Police Bharti अभ्यास केंद्र उघडते.
+// Homepage वरील ₹1 Try Test बटणही स्वतंत्र Police Bharti अभ्यास केंद्र उघडते.
 window.selectPoliceTrySeries = function() {
-  if (typeof window.openExamHubDirect === "function") {
-    window.openExamHubDirect("police", "पोलीस भरती");
-  } else {
-    const hub = document.getElementById("examHub");
-    if (hub) { hub.style.display = "block"; hub.scrollIntoView({behavior:"smooth",block:"start"}); }
-    window.currentExamHubKey = "police";
-    if (typeof window.loadExamHubOffers === "function") window.loadExamHubOffers("police");
-  }
-  setTimeout(function(){
-    const title = document.getElementById("selectedOfferExamTitle");
-    if (title) title.scrollIntoView({behavior:"smooth",block:"center"});
-  }, 250);
+  window.location.href = "police-bharti.html";
 };
 
 // Admin Panel मधील premiumOffers मधून सध्याचे Active Plans अभ्यास केंद्रात दाखवा.
