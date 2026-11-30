@@ -178,7 +178,8 @@ function buildFreeTestCards(){
 async function startPoliceFreeTest(testNumber){
   const user=auth.currentUser;
   if(!user){
-    // टेस्ट निवडताच Login पेज उघडा; Login नंतर याच निवडलेल्या टेस्टकडे परत येईल.
+    // निवडलेला टेस्ट क्रमांक URL आणि localStorage दोन्हीकडे जतन करा.
+    try{localStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));}catch(e){}
     const target='police-bharti.html?freeTest='+encodeURIComponent(testNumber)+'#free-tests';
     window.location.href='index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel';
     return;
@@ -237,7 +238,11 @@ auth.onAuthStateChanged(user=>{
   const nav=document.querySelector('.nav');
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const status=document.getElementById('freeSeriesStatus');if(status)status.textContent='';
-  if(user){const n=Number(new URLSearchParams(window.location.search).get('freeTest'));if(n>=1&&n<=30){setTimeout(()=>startPoliceFreeTest(n),350);}}
+  if(user){
+    let n=Number(new URLSearchParams(window.location.search).get('freeTest'));
+    if(!(n>=1&&n<=30)){try{n=Number(localStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}}
+    if(n>=1&&n<=30){try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){} setTimeout(()=>startPoliceFreeTest(n),700);}
+  }
 });
 loadPolicePlans();
 </script>
