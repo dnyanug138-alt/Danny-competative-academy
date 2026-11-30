@@ -67,7 +67,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <p class="small">प्रत्येक परीक्षेसाठी Basic, Silver, Gold आणि Premium Plan ची किंमत व वैधता स्वतंत्र ठरवा.</p>
   <label>परीक्षा निवडा</label>
   <select id="offerExam">
-    <option value="police">पोलीस भरती</option><option value="talathi">तलाठी भरती</option><option value="saralseva">सरळसेवा</option><option value="health">आरोग्य सेवक</option><option value="railway">Railway</option><option value="ssc">SSC</option><option value="sscchsl">SSC CHSL</option><option value="ssccgl">SSC CGL</option><option value="groupc">Combined Group C</option><option value="mpsc">MPSC</option><option value="banking">Banking</option>
+    <option value="police">पोलीस भरती</option><option value="delhipolice">दिल्ली पोलिस</option><option value="talathi">तलाठी भरती</option><option value="saralseva">सरळसेवा</option><option value="health">आरोग्य सेवक</option><option value="railway">Railway</option><option value="ssc">SSC</option><option value="sscchsl">SSC CHSL</option><option value="ssccgl">SSC CGL</option><option value="groupc">Combined Group C</option><option value="mpsc">MPSC</option><option value="banking">Banking</option>
   </select>
   <label>Plan निवडा</label>
   <select id="offerPlanId"><option value="basic">Basic</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="premium">Premium</option></select>
@@ -585,7 +585,7 @@ function adminDefaultPlans(){return [
 ];}
 async function getAdminActivePlans(exam){
   if(adminPlanCache[exam]) return adminPlanCache[exam];
-  const key=({"Police Bharti":"police","Talathi Bharti":"talathi","Saralseva":"saralseva","Health Worker":"health","SSC":"ssc","SSC CHSL":"sscchsl","SSC CGL":"ssccgl","Railway":"railway","Combined Group C":"groupc","MPSC":"mpsc","Banking":"banking"})[exam];
+  const key=({"Police Bharti":"police","Delhi Police":"delhipolice","Talathi Bharti":"talathi","Saralseva":"saralseva","Health Worker":"health","SSC":"ssc","SSC CHSL":"sscchsl","SSC CGL":"ssccgl","Railway":"railway","Combined Group C":"groupc","MPSC":"mpsc","Banking":"banking"})[exam];
   let plans=[];
   try{
     const snap=await db.collection("premiumOffers").where("examKey","==",key).get();
@@ -802,7 +802,7 @@ async function deleteMCQ(id){
 }
 
 // PREMIUM OFFER MANAGEMENT
-const offerExamLabels={police:"पोलीस भरती",talathi:"तलाठी भरती",saralseva:"सरळसेवा",health:"आरोग्य सेवक",railway:"Railway",ssc:"SSC",sscchsl:"SSC CHSL",ssccgl:"SSC CGL",groupc:"Combined Group C",mpsc:"MPSC",banking:"Banking"};
+const offerExamLabels={police:"पोलीस भरती",delhipolice:"दिल्ली पोलिस",talathi:"तलाठी भरती",saralseva:"सरळसेवा",health:"आरोग्य सेवक",railway:"Railway",ssc:"SSC",sscchsl:"SSC CHSL",ssccgl:"SSC CGL",groupc:"Combined Group C",mpsc:"MPSC",banking:"Banking"};
 const offerPlanLabels={basic:"Basic",silver:"Silver",gold:"Gold",premium:"Premium"};
 function savePremiumOffer(){
   const examKey=document.getElementById("offerExam").value;
