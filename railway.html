@@ -96,6 +96,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
   <div class="exam-center">
     <section class="plan-panel"><div class="plan-heading"><h2>🚆 Railway भरतीचे खास Test Series Plans</h2><span class="live-label">LIVE PLANS</span></div><p>Railway साठी Admin Panel मधून Active केलेले प्लॅन्स येथे दिसतील. प्रत्येक प्लॅनची किंमत, वैधता आणि सुविधा स्वतंत्रपणे पाहा.</p><div id="examPlanStatus" class="plan-status">Railway Plans लोड होत आहेत...</div><div id="examPlanSections"></div></section>
     <section id="examPurchaseBox" class="pay-panel"><h2>💳 निवडलेल्या Plan चे Payment</h2><p id="examChosenPlan" style="font-weight:700;color:#123d70"></p><div class="plan-status"><strong>UPI ID:</strong> dmgaik138@ybl<br><span class="exam-small">UPI App मधून Payment केल्यानंतर Transaction ID / UTR नंबर भरा. Admin तपासून मंजूर केल्यानंतरच Plan Active होईल.</span></div><label for="examTxnId">Payment Transaction ID / UTR नंबर</label><input id="examTxnId" type="text" placeholder="UTR नंबर भरा" autocomplete="off"><button id="examSendRequest" class="exam-pay-button" type="button" onclick="sendExamPaymentRequest()">Payment केले – Request पाठवा</button><p id="examPaymentMessage" role="status"></p></section>
+    <section class="plan-panel" id="railwayPaidAccessPanel"><div class="plan-heading"><h2>🎯 तुमच्या Plan मधील Railway Test Series</h2><span class="live-label">PREMIUM ACCESS</span></div><div id="railwayPaidTests" class="exam-plan-grid"><div class="plan-status">Login केल्यावर तुमचा Premium Access तपासला जाईल.</div></div></section>
     <section class="feature-panel"><h2>✨ Railway Test Series मध्ये काय मिळेल?</h2><div class="exam-info-grid"><div class="exam-info-tile"><strong>🚆 RRB NTPC</strong><span>NTPC परीक्षेच्या तयारीसाठी सराव</span></div><div class="exam-info-tile"><strong>🛤️ RRB Group D</strong><span>Group D भरतीसाठी Mock Tests</span></div><div class="exam-info-tile"><strong>⚙️ ALP / Technician</strong><span>इतर Railway पदांसाठी अभ्यास</span></div><div class="exam-info-tile"><strong>📊 Performance Analysis</strong><span>निकाल व कामगिरीचा आढावा</span></div></div></section>
   </div>
   <section class="panel">
@@ -172,9 +173,65 @@ async function loadExamPlans(){
     status.textContent=total+' Active Plans उपलब्ध. प्लॅनची किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
   }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore premiumOffers वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
 }
-function chooseExamPlan(plan){if(!examAuth.currentUser){alert('Plan निवडण्यासाठी आधी Student Login करा.');window.location.href='index.html#studentAuthPanel';return}selectedExamPlan=plan;document.getElementById('examChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';document.getElementById('examPurchaseBox').style.display='block';document.getElementById('examPaymentMessage').textContent='';document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});}
+function openExamPayment(plan){
+  selectedExamPlan=plan;
+  document.getElementById('examChosenPlan').textContent=plan.examName+' • '+plan.name+' • ₹'+plan.price+' • '+plan.days+' दिवस';
+  document.getElementById('examPurchaseBox').style.display='block';
+  document.getElementById('examPaymentMessage').textContent='';
+  document.getElementById('examPurchaseBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function chooseExamPlan(plan){
+  if(!examAuth.currentUser){
+    try{localStorage.setItem('prayagPendingPremiumPlan',JSON.stringify({examKey:plan.examKey,planId:plan.planId||plan.docId,returnTo:'railway.html'}));}catch(e){}
+    window.location.href='index.html?returnTo=railway.html#studentAuthPanel';
+    return;
+  }
+  openExamPayment(plan);
+}
+async function restorePendingExamPlan(){
+  const user=examAuth.currentUser;if(!user)return;
+  const params=new URLSearchParams(window.location.search);
+  const pendingPlanId=params.get('pendingPlanId');
+  const pendingExamKey=params.get('pendingExamKey');
+  if(!pendingPlanId || pendingExamKey!=='railway')return;
+  try{
+    const doc=await examDb.collection('premiumOffers').doc(pendingPlanId).get();
+    if(doc.exists){
+      const d=doc.data()||{};
+      openExamPayment({docId:doc.id,examKey:'railway',planId:d.planId||doc.id,name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'Railway भरती',exam:'Railway'});
+    }
+    history.replaceState({},document.title,'railway.html');
+  }catch(e){console.warn('Pending Railway Plan restore failed:',e);}
+}
+async function loadRailwayPaidTests(){
+  const box=document.getElementById('railwayPaidTests');if(!box)return;
+  box.innerHTML='';
+  const user=examAuth.currentUser;
+  if(!user){box.innerHTML='<div class="plan-status">Premium Test Series पाहण्यासाठी Student Login करा.</div>';return;}
+  try{
+    const snap=await examDb.collection('students').doc(user.uid).get();
+    const membership=snap.exists ? ((snap.data()||{}).memberships||{}).railway : null;
+    if(!membership || membership.active!==true){box.innerHTML='<div class="plan-status">Payment Admin ने मंजूर केल्यानंतर येथे Railway Paid Test Series दिसतील.</div>';return;}
+    const testsSnap=await examDb.collection('testSeries').where('exam','==','Railway').where('testType','==','paid').get();
+    const tests=[];testsSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;if(d.planId && d.planId!==membership.planId)return;tests.push({id:doc.id,...d});});
+    tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+    if(!tests.length){box.innerHTML='<div class="plan-status">तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.</div>';return;}
+    tests.forEach(t=>{
+      const card=document.createElement('article');card.className='exam-plan-card';
+      const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Railway Test');
+      const p=document.createElement('p');p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण';
+      const st=document.createElement('p');st.className='exam-small';st.textContent='Premium Access Active';
+      card.append(h,p,st);box.appendChild(card);
+    });
+  }catch(e){box.innerHTML='<div class="plan-status">Test Series लोड करता आली नाही: '+(e.message||e)+'</div>';}
+}
 async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
-examAuth.onAuthStateChanged(user=>{const nav=document.querySelector('.exam-nav');if(nav&&user&&!document.getElementById('examStudentLink')){const a=document.createElement('a');a.id='examStudentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}});
+examAuth.onAuthStateChanged(async user=>{
+  const nav=document.querySelector('.exam-nav');
+  if(nav&&user&&!document.getElementById('examStudentLink')){const a=document.createElement('a');a.id='examStudentLink';a.href='index.html#studentDashboard';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
+  await restorePendingExamPlan();
+  await loadRailwayPaidTests();
+});
 loadExamPlans();
 </script>
 </body>
