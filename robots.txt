@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /Prayag-Study-Hub/admin.html
+Disallow: /admin.html
+Disallow: /index_backup.html
 
-Sitemap: https://dnyanug138-alt.github.io/Prayag-Study-Hub/sitemap.xml
+Sitemap: https://prayagstudyhub.in/sitemap.xml
