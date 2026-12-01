@@ -1,11 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://prayagstudyhub.in/</loc></url>
-  <url><loc>https://prayagstudyhub.in/police-bharti.html</loc></url>
-  <url><loc>https://prayagstudyhub.in/railway.html</loc></url>
-  <url><loc>https://prayagstudyhub.in/ssc.html</loc></url>
-  <url><loc>https://prayagstudyhub.in/talathi.html</loc></url>
-  <url><loc>https://prayagstudyhub.in/saralseva.html</loc></url>
-  <url><loc>https://prayagstudyhub.in/bharti.html</loc></url>
-  <url><loc>https://prayagstudyhub.in/result.html</loc></url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/police-bharti.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/railway.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/ssc.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/talathi.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/saralseva.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/bharti.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/result.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/aarogya-sevak.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/mpsc-group-c.html</loc>
+  </url>
+
+  <url>
+    <loc>https://prayagstudyhub.in/mpsc.html</loc>
+  </url>
+
 </urlset>
