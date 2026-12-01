@@ -1275,22 +1275,41 @@ function redirectAfterStudentAuth() {
   try {
     const params = new URLSearchParams(window.location.search);
     const returnTo = params.get("returnTo");
+    const pendingFromUrl = Number(params.get("pendingFreeTest"));
     let target = null;
+    let pendingTest = 0;
+
     if (returnTo) {
       const candidate = new URL(returnTo, window.location.href);
       // फक्त याच वेबसाइटवरील Police Bharti पेजवर redirect मान्य.
       if (candidate.origin === window.location.origin && /(^|\/)police-bharti\.html$/.test(candidate.pathname)) {
-        target = candidate;
         const n = Number(candidate.searchParams.get("freeTest"));
-        if (n >= 1 && n <= 30) localStorage.setItem("prayagPendingPoliceFreeTest", String(n));
+        if (n >= 1 && n <= 30) {
+          pendingTest = n;
+          try {
+            localStorage.setItem("prayagPendingPoliceFreeTest", String(n));
+            sessionStorage.setItem("prayagPendingPoliceFreeTest", String(n));
+          } catch (e) {}
+        }
+        target = candidate;
       }
     }
+
+    if (!target && pendingFromUrl >= 1 && pendingFromUrl <= 30) {
+      pendingTest = pendingFromUrl;
+      target = new URL("police-bharti.html?freeTest=" + pendingTest + "#free-tests", window.location.href);
+    }
+
     if (!target) {
-      const pendingTest = Number(localStorage.getItem("prayagPendingPoliceFreeTest"));
-      if (pendingTest >= 1 && pendingTest <= 30) {
-        target = new URL("police-bharti.html?freeTest=" + pendingTest + "#free-tests", window.location.href);
-      }
+      try { pendingTest = Number(localStorage.getItem("prayagPendingPoliceFreeTest")); } catch (e) {}
     }
+    if (!(pendingTest >= 1 && pendingTest <= 30)) {
+      try { pendingTest = Number(sessionStorage.getItem("prayagPendingPoliceFreeTest")); } catch (e) {}
+    }
+    if (!target && pendingTest >= 1 && pendingTest <= 30) {
+      target = new URL("police-bharti.html?freeTest=" + pendingTest + "#free-tests", window.location.href);
+    }
+
     if (target) {
       window.location.replace(target.href);
       return true;
