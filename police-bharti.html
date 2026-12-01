@@ -176,20 +176,22 @@ function buildFreeTestCards(){
     card.append(h,p,b);grid.appendChild(card);
   }
 }
-async function startPoliceFreeTest(testNumber){
+async async function startPoliceFreeTest(testNumber){
   testNumber=Number(testNumber);
   if(!(testNumber>=1 && testNumber<=30)) return;
 
   const user=auth.currentUser;
 
-  // Login नसल्यास निवडलेली टेस्ट कायम ठेवून Student Login वर पाठवा.
-  // Login झाल्यावर index.html मधील redirectAfterStudentAuth() हाच URL पुन्हा उघडेल.
+  // Login नसल्यास निवडलेली टेस्ट दोन ठिकाणी सुरक्षित ठेवा.
+  // Login झाल्यावर index.html निवडलेली टेस्ट परत उघडेल.
   if(!user){
     try{
       localStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));
+      sessionStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));
     }catch(e){}
     const target='police-bharti.html?freeTest='+encodeURIComponent(testNumber)+'#free-tests';
-    window.location.replace('index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel');
+    const loginUrl='index.html?returnTo='+encodeURIComponent(target)+'&pendingFreeTest='+encodeURIComponent(testNumber)+'#studentAuthPanel';
+    window.location.replace(loginUrl);
     return;
   }
 
@@ -280,27 +282,34 @@ async function submitPoliceFreeCBT(autoSubmit){
 
 buildFreeTestCards();
 let policeFreeAutoStartHandled=false;
+function getPendingPoliceFreeTest(){
+  let n=Number(new URLSearchParams(window.location.search).get('freeTest'));
+  if(!(n>=1&&n<=30)){
+    try{n=Number(localStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}
+  }
+  if(!(n>=1&&n<=30)){
+    try{n=Number(sessionStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}
+  }
+  return (n>=1&&n<=30)?n:0;
+}
+function autoStartPendingPoliceFreeTest(){
+  if(policeFreeAutoStartHandled || !auth.currentUser) return;
+  const n=getPendingPoliceFreeTest();
+  if(!(n>=1&&n<=30)) return;
+  policeFreeAutoStartHandled=true;
+  try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
+  try{sessionStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
+  // URL मधील freeTest असल्यामुळे Refresh/Back नंतरही हाच test सुरू होईल.
+  setTimeout(()=>startPoliceFreeTest(n),150);
+}
 auth.onAuthStateChanged(user=>{
   const nav=document.querySelector('.nav');
   if(nav && user && !document.getElementById('studentHomeLink')){const a=document.createElement('a');a.id='studentHomeLink';a.href='index.html#studentAuthPanel';a.textContent='👤 Student Dashboard';nav.appendChild(a)}
   const status=document.getElementById('freeSeriesStatus');if(status)status.textContent='';
-  if(user && !policeFreeAutoStartHandled){
-    let n=Number(new URLSearchParams(window.location.search).get('freeTest'));
-    if(!(n>=1&&n<=30)){try{n=Number(localStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}}
-    if(n>=1&&n<=30){
-      policeFreeAutoStartHandled=true;
-      // Firebase Auth पूर्णपणे तयार झाल्यावर निवडलेली टेस्ट थेट सुरू करा.
-      setTimeout(()=>{
-        if(auth.currentUser){
-          try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
-          startPoliceFreeTest(n);
-        }else{
-          policeFreeAutoStartHandled=false;
-        }
-      },500);
-    }
-  }
+  if(user) autoStartPendingPoliceFreeTest();
 });
+// Auth state callback उशिरा आल्यासही selected test तपासा.
+window.addEventListener('load',()=>setTimeout(autoStartPendingPoliceFreeTest,1000));
 loadPolicePlans();
 </script>
 </body>
