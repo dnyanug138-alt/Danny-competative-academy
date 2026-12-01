@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Series | Prayag Study Hub</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f8fc;color:#172554}.wrap{max-width:1000px;margin:auto;padding:18px}.top{background:linear-gradient(135deg,#0b2447,#155b9a);color:#fff;padding:28px 20px;border-radius:18px;margin-bottom:18px}.top h1{margin:0 0 6px}.top p{margin:0;color:#e5efff}.status{background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:15px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}.card{background:#fff;border:1px solid #dbe5f0;border-radius:16px;padding:18px;box-shadow:0 7px 20px #102b500b}.card h3{margin:0 0 8px;color:#123d70}.meta{color:#64748b;font-size:14px;margin:6px 0 15px}.btn{border:0;border-radius:10px;padding:11px 15px;background:#1769aa;color:#fff;font-weight:800;cursor:pointer}.btn:hover{filter:brightness(1.06)}.empty{background:#fff8e8;border:1px solid #f0d28a;border-radius:14px;padding:18px}.back{display:inline-block;margin-bottom:15px;color:#155b96;text-decoration:none;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" id="backLink" href="#">← अभ्यास केंद्राकडे परत</a>
+<header class="top"><h1 id="pageTitle">Test Series</h1><p id="pageSubtitle">तुमच्या Plan मधील उपलब्ध ऑनलाइन परीक्षा</p></header>
+<div id="status" class="status">Test Series तपासत आहोत...</div>
+<div id="seriesGrid" class="grid"></div>
+</div>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAQlAw96pD_2TbMNs94olt1Q4f-TB1kNQ",authDomain:"danny-competative-academy.firebaseapp.com",projectId:"danny-competative-academy"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const exam=new URLSearchParams(location.search).get('exam')||'railway';
+const examName=exam==='police'?'पोलीस भरती':'Railway भरती';
+document.getElementById('pageTitle').textContent=examName+' – Test Series';
+document.getElementById('backLink').href=exam==='police'?'police-bharti.html':'railway.html';
+function fail(msg){document.getElementById('status').textContent=msg;document.getElementById('seriesGrid').innerHTML='';}
+async function load(){
+ const user=auth.currentUser;if(!user){location.replace('index.html#studentAuthPanel');return;}
+ try{
+  const student=await db.collection('students').doc(user.uid).get();
+  const d=student.exists?(student.data()||{}):{};
+  let accessType='',planId='';
+  if(exam==='police'&&d.tryTestAccess&&d.tryTestAccess.police&&d.tryTestAccess.police.active===true){accessType='trial';}
+  else{const m=d.memberships&&d.memberships[exam];if(m&&m.active===true){accessType='paid';planId=m.planId||'';}}
+  if(!accessType){fail('तुमचा Plan अजून Active झालेला नाही. Admin Approval झाल्यानंतरच Test Series उपलब्ध होतील.');return;}
+  const snap=await db.collection('testSeries').where('exam','==',examName).get();
+  const rows=[];snap.forEach(doc=>{const x=doc.data()||{};if(x.active===false)return;const type=String(x.testType||'').toLowerCase();if(accessType==='trial'&&type!=='trial')return;if(accessType==='paid'&&type!=='paid')return;if(accessType==='paid'&&x.planId&&planId&&x.planId!==planId)return;rows.push({id:doc.id,...x});});
+  rows.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
+  if(!rows.length){fail('तुमचा Plan Active आहे, पण सध्या Published Test Series उपलब्ध नाही.');return;}
+  document.getElementById('status').textContent=accessType==='trial'?'🟢 ₹1 Try Access Active':'🟢 Premium Plan Active';
+  const grid=document.getElementById('seriesGrid');grid.innerHTML='';
+  rows.forEach(t=>{const c=document.createElement('article');c.className='card';const h=document.createElement('h3');h.textContent='Test '+(t.testNumber||'')+' – '+(t.title||'Online Test');const p=document.createElement('p');p.className='meta';p.textContent=(t.questionCount||0)+' प्रश्न • '+(t.duration||0)+' मिनिटे • '+(t.marks||0)+' गुण • Negative '+(t.negative||0);const b=document.createElement('button');b.className='btn';b.textContent='▶️ Test सुरू करा';b.onclick=()=>location.href='exam.html?seriesId='+encodeURIComponent(t.id)+'&exam='+encodeURIComponent(exam);c.append(h,p,b);grid.appendChild(c);});
+ }catch(e){fail('Test Series लोड करता आली नाही: '+(e.message||e));}
+}
+auth.onAuthStateChanged(user=>{if(user)load();else location.replace('index.html#studentAuthPanel');});
+</script>
+</body>
+</html>
