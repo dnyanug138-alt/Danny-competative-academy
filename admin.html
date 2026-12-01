@@ -46,7 +46,7 @@ table{max-width:100%}
 
 <header>
   <div class="brand"><div class="brand-icon">📚</div><div><h1>Prayag Study Hub</h1><p>Professional Admin Control Center</p></div></div>
-  <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
+  <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="openAdminTestMode()">🧪 सर्व Plans तपासा</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
   <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#offers">Offers</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
@@ -472,6 +472,10 @@ async function loadAdminStats(){
 
 function goHome(){
   window.location.href = "index.html";
+}
+
+function openAdminTestMode(){
+  window.location.href = "index.html?adminTest=1#premiumSeries";
 }
 
 async function changeAdminPassword(){
