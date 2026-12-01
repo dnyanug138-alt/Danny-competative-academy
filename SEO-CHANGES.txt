@@ -1,0 +1,15 @@
+PRAYAG STUDY HUB - SEO READY SET
+
+1. Custom-domain canonical URLs normalized to https://prayagstudyhub.in/
+2. Open Graph URLs normalized to the custom domain.
+3. JSON-LD site/page URLs normalized where present.
+4. Sitemap updated to custom domain and stable public pages only.
+5. robots.txt updated with custom-domain sitemap and admin/backup disallow rules.
+6. CNAME created with the correct filename: CNAME
+7. bharti-detail.html now updates title, description and canonical URL from its ?id= detail URL after Firestore data loads.
+8. index_backup.html and admin.html are retained for site functionality/backup but are not intended for indexing.
+
+DEPLOYMENT:
+- Use the public HTML files as their normal names in the repository.
+- Upload robots.txt, sitemap.xml and CNAME to repository root.
+- Do NOT deploy the files with the '(1)' upload suffix in their actual GitHub filenames; restore the original names.
