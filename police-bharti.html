@@ -74,6 +74,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
   </section>
   <section id="free-tests" class="free-series-panel">
     <h2>🎁 पोलीस भरती – 30 मोफत टेस्ट सिरीज</h2>
+    <p style="margin:6px 0;color:#475569;font-weight:600;">टेस्ट निवडा → Login नसल्यास Student Login करा → Login झाल्यावर निवडलेली टेस्ट थेट सुरू होईल.</p>
     <div id="freeSeriesStatus" class="free-status" role="status" aria-live="polite"></div>
     <div id="freeTestSeriesGrid" class="free-series-grid"></div>
     <div id="freeCbtBox" class="cbt-free-box"></div>
@@ -176,25 +177,69 @@ function buildFreeTestCards(){
   }
 }
 async function startPoliceFreeTest(testNumber){
+  testNumber=Number(testNumber);
+  if(!(testNumber>=1 && testNumber<=30)) return;
+
   const user=auth.currentUser;
+
+  // Login नसल्यास निवडलेली टेस्ट कायम ठेवून Student Login वर पाठवा.
+  // Login झाल्यावर index.html मधील redirectAfterStudentAuth() हाच URL पुन्हा उघडेल.
   if(!user){
-    // निवडलेला टेस्ट क्रमांक URL आणि localStorage दोन्हीकडे जतन करा.
-    try{localStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));}catch(e){}
+    try{
+      localStorage.setItem('prayagPendingPoliceFreeTest',String(testNumber));
+    }catch(e){}
     const target='police-bharti.html?freeTest='+encodeURIComponent(testNumber)+'#free-tests';
-    window.location.href='index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel';
+    window.location.replace('index.html?returnTo='+encodeURIComponent(target)+'#studentAuthPanel');
     return;
   }
-  const box=document.getElementById('freeCbtBox'),status=document.getElementById('freeSeriesStatus');
-  box.style.display='block';box.innerHTML='<p>मोफत टेस्ट '+testNumber+' चे प्रश्न लोड होत आहेत...</p>';
-  status.textContent='Student Login यशस्वी. प्रश्न तपासत आहोत...';
+
+  // Login झालेला विद्यार्थी परत आल्यावर URL मधील freeTest असल्यास तोच test थेट सुरू होईल.
+  try{ localStorage.removeItem('prayagPendingPoliceFreeTest'); }catch(e){}
+
+  const box=document.getElementById('freeCbtBox');
+  const status=document.getElementById('freeSeriesStatus');
+  if(!box || !status) return;
+
+  box.style.display='block';
+  box.innerHTML='<p>मोफत टेस्ट '+testNumber+' चे प्रश्न लोड होत आहेत...</p>';
+  status.textContent='Student Login यशस्वी. टेस्ट '+testNumber+' सुरू करण्यासाठी प्रश्न लोड होत आहेत...';
+
   try{
     const snap=await db.collection('mcqQuestions').where('exam','==','Police Bharti').get();
     const questions=[];
-    snap.forEach(doc=>{const d=doc.data()||{};const savedType=String(d.testType||d.category||'free').toLowerCase();if(savedType==='free' && Number(d.testNumber)===Number(testNumber) && d.active!==false)questions.push({...d,_id:doc.id});});
-    questions.sort((a,b)=>(Number(a.questionNumber)||Number(a.order)||0)-(Number(b.questionNumber)||Number(b.order)||0));
-    if(!questions.length){box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून Admin Panel मधून जोडलेले किंवा Publish केलेले नाहीत. कृपया नंतर पुन्हा प्रयत्न करा.</p>';status.textContent='ही टेस्ट मोफत आहे; मात्र प्रश्न उपलब्ध झाल्यानंतरच सुरू करता येईल.';return;}
+
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      const savedType=String(d.testType||d.category||d.type||'free').trim().toLowerCase();
+      const savedTestNumber=Number(d.testNumber||d.testNo||d.test||0);
+
+      // Admin Panel मधून तयार केलेल्या Free Police Test क्रमांकानुसार प्रश्न निवडा.
+      if(
+        savedType==='free' &&
+        savedTestNumber===testNumber &&
+        d.active!==false
+      ){
+        questions.push({...d,_id:doc.id});
+      }
+    });
+
+    questions.sort((a,b)=>
+      (Number(a.questionNumber)||Number(a.order)||Number(a.questionNo)||0) -
+      (Number(b.questionNumber)||Number(b.order)||Number(b.questionNo)||0)
+    );
+
+    if(!questions.length){
+      box.innerHTML='<h3>मोफत टेस्ट '+testNumber+'</h3><p>या टेस्टचे प्रश्न अजून Admin Panel मधून जोडलेले किंवा Publish केलेले नाहीत. कृपया Admin Panel मध्ये Test '+testNumber+' चे प्रश्न तपासा.</p>';
+      status.textContent='Test '+testNumber+' साठी प्रश्न उपलब्ध नाहीत.';
+      return;
+    }
+
     launchPoliceFreeCBT(testNumber,questions);
-  }catch(e){box.innerHTML='<p>प्रश्न लोड करता आले नाहीत: '+escapeFreeText(e.message||e)+'</p>';status.textContent='Firestore मधील mcqQuestions वाचण्याची परवानगी तपासा.';}
+    status.textContent='Test '+testNumber+' सुरू झाली आहे.';
+  }catch(e){
+    box.innerHTML='<p>प्रश्न लोड करता आले नाहीत: '+escapeFreeText(e.message||e)+'</p>';
+    status.textContent='Firestore मधील mcqQuestions वाचण्याची परवानगी तपासा.';
+  }
 }
 function escapeFreeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function launchPoliceFreeCBT(testNumber,questions){
@@ -244,8 +289,15 @@ auth.onAuthStateChanged(user=>{
     if(!(n>=1&&n<=30)){try{n=Number(localStorage.getItem('prayagPendingPoliceFreeTest'));}catch(e){n=0;}}
     if(n>=1&&n<=30){
       policeFreeAutoStartHandled=true;
-      // Firebase auth state निश्चित झाल्यावरच निवडलेली टेस्ट सुरू करा.
-      setTimeout(()=>{if(auth.currentUser)startPoliceFreeTest(n);else policeFreeAutoStartHandled=false;},500);
+      // Firebase Auth पूर्णपणे तयार झाल्यावर निवडलेली टेस्ट थेट सुरू करा.
+      setTimeout(()=>{
+        if(auth.currentUser){
+          try{localStorage.removeItem('prayagPendingPoliceFreeTest');}catch(e){}
+          startPoliceFreeTest(n);
+        }else{
+          policeFreeAutoStartHandled=false;
+        }
+      },500);
     }
   }
 });
