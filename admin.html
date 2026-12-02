@@ -77,7 +77,7 @@ table{max-width:100%}
 
 <div class="card" id="offers">
   <div class="section-head"><div><h2>💳 All Exam Plans Management</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
-  <p class="small">या एकाच विभागातून कोणत्याही परीक्षेसाठी कितीही Plans तयार करा. <strong>ज्या Exam ची निवड कराल, तो Plan फक्त त्या Exam च्या अभ्यास केंद्रात दिसेल.</strong> Plan चे नाव, किंमत, वैधता, Test Series आणि Features स्वतंत्रपणे सेट करता येतील.</p>
+  <p class="small">या एकाच विभागातून कोणत्याही परीक्षेसाठी कितीही Plans तयार करा. Plan चे नाव, किंमत, वैधता, Test Series आणि Features स्वतंत्रपणे सेट करता येतील.</p>
   <label>परीक्षा निवडा</label>
   <select id="offerExam">
     <option value="police">👮 पोलीस भरती</option><option value="talathi">📋 तलाठी भरती</option><option value="saralseva">🏛️ सरळसेवा</option><option value="health">🏥 आरोग्य सेवक</option><option value="railway">🚆 Railway</option><option value="ssc">📝 SSC</option><option value="sscchsl">📘 SSC CHSL</option><option value="ssccgl">📗 SSC CGL</option><option value="groupc">🏅 Combined Group C</option><option value="mpsc">📚 MPSC</option><option value="banking">🏦 Banking</option>
@@ -131,7 +131,12 @@ table{max-width:100%}
     <option value="Police Bharti">पोलीस भरती</option><option value="Talathi Bharti">तलाठी भरती</option><option value="Saralseva">सरळसेवा</option><option value="Health Worker">आरोग्य सेवक</option><option value="SSC CHSL">SSC CHSL</option><option value="SSC CGL">SSC CGL</option><option value="Combined Group C">Combined Group C</option><option value="Railway">रेल्वे भरती</option><option value="MPSC">MPSC</option><option value="Banking">बँकिंग</option><option value="SSC">SSC</option>
   </select>
   <label>Test प्रकार</label>
-  <select id="seriesType"><option value="free">Free (Police 1–30 / इतर 1–5)</option><option value="trial">₹1 Try Test (Police Bharti – Tests 1 ते 5)</option><option value="paid">Paid</option></select>
+  <select id="seriesType" onchange="refreshSeriesPlanOptions()"><option value="free">Free (Police 1–30 / इतर 1–5)</option><option value="trial">₹1 Try Test (Police Bharti – Tests 1 ते 5)</option><option value="paid">Paid</option></select>
+  <label>हा Test कोणत्या Plan साठी आहे?</label>
+  <select id="seriesPlanId" disabled>
+    <option value="">Free Test साठी Plan लागू नाही</option>
+  </select>
+  <p class="small" id="seriesPlanHelp">Paid / ₹1 Try निवडल्यानंतर त्या परीक्षेचे Active Plans येथे दिसतील.</p>
   <label>Test Number</label>
   <input id="seriesNumber" type="number" min="1" max="50" placeholder="Test Number उदा. 1">
   <div class="quick-series-buttons" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
@@ -565,11 +570,58 @@ function clearTestSeriesForm(){
   document.getElementById("seriesType").value="free";
   document.getElementById("seriesActive").checked=true;
   document.getElementById("seriesMessage").innerText="";
+  refreshSeriesPlanOptions();
+}
+
+async function refreshSeriesPlanOptions(selected=""){
+  const exam=document.getElementById("seriesExam").value;
+  const type=document.getElementById("seriesType").value;
+  const sel=document.getElementById("seriesPlanId");
+  const help=document.getElementById("seriesPlanHelp");
+  if(type==="free"){
+    sel.innerHTML='<option value="">Free Test साठी Plan लागू नाही</option>';
+    sel.disabled=true;
+    help.textContent="Free Test कोणत्याही Premium Plan ला जोडलेला नाही.";
+    return;
+  }
+  sel.disabled=false;
+  sel.innerHTML='<option value="">Plans लोड होत आहेत...</option>';
+  try{
+    const examKey=({"Police Bharti":"police","Talathi Bharti":"talathi","Saralseva":"saralseva","Health Worker":"health","SSC":"ssc","SSC CHSL":"sscchsl","SSC CGL":"ssccgl","Railway":"railway","Combined Group C":"groupc","MPSC":"mpsc","Banking":"banking"})[exam];
+    const snap=await db.collection("premiumOffers").where("examKey","==",examKey).get();
+    let plans=[];
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      if(!d.planId || d.active===false)return;
+      // ₹1 Try Test सध्या Police Bharti च्या ₹1/10 दिवस Plan शी जोडला जातो.
+      if(type==="trial" && !(exam==="Police Bharti" && Number(d.price)===1 && Number(d.days)===10))return;
+      plans.push({id:d.planId,name:d.name||d.planId,price:Number(d.price)||0,days:Number(d.days)||0});
+    });
+    plans.sort((a,b)=>a.price-b.price);
+    sel.innerHTML='<option value="">Plan निवडा</option>';
+    if(!plans.length){
+      sel.innerHTML='<option value="">या प्रकारासाठी Active Plan नाही</option>';
+      help.textContent=type==="trial" ? "Police Bharti साठी ₹1 / 10 दिवस Active Plan तयार करा." : "आधी Premium Offers मध्ये या परीक्षेसाठी Active Plan तयार करा.";
+      return;
+    }
+    plans.forEach(p=>{
+      const o=document.createElement("option");
+      o.value=p.id;
+      o.textContent=`${p.name} • ₹${p.price} • ${p.days} दिवस`;
+      sel.appendChild(o);
+    });
+    if(selected && plans.some(p=>p.id===selected)) sel.value=selected;
+    help.textContent=`${exam} साठी ${plans.length} Active Plan उपलब्ध आहेत.`;
+  }catch(e){
+    sel.innerHTML='<option value="">Plan लोड झाला नाही</option>';
+    help.textContent="Plan लोड करताना Error: "+e.message;
+  }
 }
 
 async function saveTestSeriesConfig(){
   const exam=document.getElementById("seriesExam").value;
   const type=document.getElementById("seriesType").value;
+  const planId=type!=="free" ? document.getElementById("seriesPlanId").value : "";
   const number=Number(document.getElementById("seriesNumber").value);
   const title=document.getElementById("seriesTitle").value.trim();
   const description=document.getElementById("seriesDescription").value.trim();
@@ -583,11 +635,15 @@ async function saveTestSeriesConfig(){
   if(type==='free' && number>(exam==='Police Bharti'?30:5)){msg.innerText=exam==='Police Bharti'?"पोलीस भरती Free Test 1 ते 30 वापरा.":"या परीक्षेसाठी Free Test 1 ते 5 वापरा.";return;}
   if(type==='trial' && (exam!=="Police Bharti" || number>5)){msg.innerText="₹1 Try Test फक्त Police Bharti साठी Test 1 ते 5 मध्ये तयार करा.";return;}
   if(type==='paid' && number<6){msg.innerText="Paid Test साठी 6 ते 50 वापरा.";return;}
-  const data={exam,testType:type,testNumber:number,title,description,questionCount,duration,marks,negative,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(type!=="free" && !planId){msg.innerText="या Test साठी Active Plan निवडा.";return;}
+  const data={exam,testType:type,planId:planId||null,testNumber:number,title,description,questionCount,duration,marks,negative,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
-    const id=editingSeriesId || `${exam.replace(/\W/g,'_')}_${type}_${number}`;
+    // वेगवेगळ्या Plans मधील एकाच Test Number चे records overwrite होऊ नयेत.
+    const safePlan=planId||"free";
+    const generatedId=`${exam.replace(/\W/g,'_')}_${type}_${safePlan.replace(/\W/g,'_')}_${number}`;
+    const id=editingSeriesId || generatedId;
     await db.collection("testSeries").doc(id).set(data,{merge:true});
-    msg.innerText="Test Series यशस्वीपणे Save झाली.";
+    msg.innerText=`Test Series यशस्वीपणे Save झाली. ${type!=="free" ? "Plan: "+planId : "Free Test"}`;
     clearTestSeriesForm();
     await loadTestSeriesAdmin();
   }catch(e){msg.innerText="Save Error: "+e.message;}
@@ -603,7 +659,8 @@ async function loadTestSeriesAdmin(){
     list.innerHTML="";
     rows.forEach(d=>{
       const item=document.createElement("div");item.className="item";
-      item.innerHTML=`<b>${d.exam||''} • ${String(d.testType||'free').toUpperCase()} Test ${d.testNumber||''}</b><p>${d.title||''}</p><p class="small">${d.questionCount||0} प्रश्न • ${d.duration||0} मिनिटे • ${d.marks||0} गुण • ${d.active===false?'🔴 Hidden':'🟢 Published'}</p>`;
+      const planText=d.planId ? ` • Plan: ${d.planId}` : '';
+      item.innerHTML=`<b>${d.exam||''} • ${String(d.testType||'free').toUpperCase()} Test ${d.testNumber||''}${planText}</b><p>${d.title||''}</p><p class="small">${d.questionCount||0} प्रश्न • ${d.duration||0} मिनिटे • ${d.marks||0} गुण • ${d.active===false?'🔴 Hidden':'🟢 Published'}</p>`;
       const edit=document.createElement("button");edit.textContent="✏️ Edit";edit.onclick=()=>editTestSeriesConfig(d.id,d);
       const toggle=document.createElement("button");toggle.textContent=d.active===false?"🟢 Publish":"🔴 Hide";toggle.onclick=()=>toggleTestSeries(d.id,d.active!==false);
       const del=document.createElement("button");del.textContent="🗑️ Delete";del.className="delete-btn";del.onclick=()=>deleteTestSeries(d.id);
@@ -611,12 +668,14 @@ async function loadTestSeriesAdmin(){
     });
   }catch(e){list.innerHTML="Load Error: "+e.message;}
 }
-function editTestSeriesConfig(id,d){
+async function editTestSeriesConfig(id,d){
   editingSeriesId=id;
-  document.getElementById("seriesExam").value=d.exam||"Police Bharti";document.getElementById("seriesType").value=d.testType||"free";
+  document.getElementById("seriesExam").value=d.exam||"Police Bharti";
+  document.getElementById("seriesType").value=d.testType||"free";
+  await refreshSeriesPlanOptions(d.planId||"");
   document.getElementById("seriesNumber").value=d.testNumber||"";document.getElementById("seriesTitle").value=d.title||"";document.getElementById("seriesDescription").value=d.description||"";
   document.getElementById("seriesQuestionCount").value=d.questionCount||"";document.getElementById("seriesDuration").value=d.duration||"";document.getElementById("seriesMarks").value=d.marks||"";document.getElementById("seriesNegative").value=d.negative||"";document.getElementById("seriesActive").checked=d.active!==false;
-  document.getElementById("seriesMessage").innerText="Edit mode सुरू आहे.";document.getElementById("seriesTitle").scrollIntoView({behavior:"smooth",block:"center"});
+  document.getElementById("seriesMessage").innerText=d.planId ? `Edit mode सुरू आहे. Plan: ${d.planId}` : "Edit mode सुरू आहे.";document.getElementById("seriesTitle").scrollIntoView({behavior:"smooth",block:"center"});
 }
 async function toggleTestSeries(id,current){await db.collection("testSeries").doc(id).update({active:!current,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadTestSeriesAdmin();}
 async function deleteTestSeries(id){if(!confirm("ही Test Series configuration delete करायची आहे?"))return;await db.collection("testSeries").doc(id).delete();await loadTestSeriesAdmin();}
@@ -943,7 +1002,7 @@ function savePremiumOffer(){
   if(!planId||!name||!price||price<1||!days||days<1){msg.textContent="Plan ID, Plan Name, किंमत आणि वैधता भरा.";return;}
   const data={examKey,planId,name,price,days,testCount,features,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   db.collection("premiumOffers").doc(examKey+"_"+planId).set(data,{merge:true})
-    .then(()=>{msg.textContent="Plan Save / Update झाला. हा Plan फक्त निवडलेल्या Exam च्या अभ्यास केंद्रात दिसेल.";loadPremiumOffersAdmin();loadTestSeriesAdmin();})
+    .then(()=>{msg.textContent="Plan Save / Update झाला. विद्यार्थ्यांना Active Plan दिसेल.";loadPremiumOffersAdmin();loadTestSeriesAdmin();})
     .catch(error=>{msg.textContent="Save Error: "+error.message;});
 }
 
@@ -1306,6 +1365,8 @@ auth.onAuthStateChanged(async function(user){
     loadPaymentRequests();
     loadStudyMaterials();
     loadPremiumOffersAdmin();
+    loadTestSeriesAdmin();
+    refreshSeriesPlanOptions();
   }catch(error){
     alert("Admin access तपासता आला नाही: " + error.message);
     window.location.replace("index.html#adminLoginPage");
