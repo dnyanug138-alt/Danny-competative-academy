@@ -77,7 +77,7 @@ table{max-width:100%}
 
 <div class="card" id="offers">
   <div class="section-head"><div><h2>💳 All Exam Plans Management</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
-  <p class="small">या एकाच विभागातून कोणत्याही परीक्षेसाठी कितीही Plans तयार करा. Plan चे नाव, किंमत, वैधता, Test Series आणि Features स्वतंत्रपणे सेट करता येतील.</p>
+  <p class="small">या एकाच विभागातून कोणत्याही परीक्षेसाठी कितीही Plans तयार करा. <strong>ज्या Exam ची निवड कराल, तो Plan फक्त त्या Exam च्या अभ्यास केंद्रात दिसेल.</strong> Plan चे नाव, किंमत, वैधता, Test Series आणि Features स्वतंत्रपणे सेट करता येतील.</p>
   <label>परीक्षा निवडा</label>
   <select id="offerExam">
     <option value="police">👮 पोलीस भरती</option><option value="talathi">📋 तलाठी भरती</option><option value="saralseva">🏛️ सरळसेवा</option><option value="health">🏥 आरोग्य सेवक</option><option value="railway">🚆 Railway</option><option value="ssc">📝 SSC</option><option value="sscchsl">📘 SSC CHSL</option><option value="ssccgl">📗 SSC CGL</option><option value="groupc">🏅 Combined Group C</option><option value="mpsc">📚 MPSC</option><option value="banking">🏦 Banking</option>
@@ -943,7 +943,7 @@ function savePremiumOffer(){
   if(!planId||!name||!price||price<1||!days||days<1){msg.textContent="Plan ID, Plan Name, किंमत आणि वैधता भरा.";return;}
   const data={examKey,planId,name,price,days,testCount,features,active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   db.collection("premiumOffers").doc(examKey+"_"+planId).set(data,{merge:true})
-    .then(()=>{msg.textContent="Plan Save / Update झाला. विद्यार्थ्यांना Active Plan दिसेल.";loadPremiumOffersAdmin();loadTestSeriesAdmin();})
+    .then(()=>{msg.textContent="Plan Save / Update झाला. हा Plan फक्त निवडलेल्या Exam च्या अभ्यास केंद्रात दिसेल.";loadPremiumOffersAdmin();loadTestSeriesAdmin();})
     .catch(error=>{msg.textContent="Save Error: "+error.message;});
 }
 
