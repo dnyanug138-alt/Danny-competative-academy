@@ -479,6 +479,21 @@ button:hover {
 @media(max-width:600px){.bharti-list-head,.bharti-list-row{grid-template-columns:minmax(0,1fr) 112px}.bharti-job-title{padding:12px}.bharti-job-title h3{font-size:17px}.bharti-last-date strong{font-size:15px}.bharti-status{font-size:10px;padding:4px 6px}}
 </style>
 
+
+<style id="admin-login-fix">
+.admin-login-nav-link{display:inline-block!important;color:#fff!important;background:#7c3aed!important;padding:9px 13px!important;border-radius:9px!important;font-weight:800!important;text-decoration:none!important}
+.admin-login-nav-link:hover{background:#5b21b6!important}
+#adminLoginPage{scroll-margin-top:90px;max-width:520px;margin:28px auto;border:2px solid #7c3aed;background:linear-gradient(135deg,#faf5ff,#ffffff);border-radius:18px;padding:24px;box-shadow:0 8px 28px rgba(91,33,182,.12)}
+#adminLoginPage h2{color:#5b21b6;margin-top:0;text-align:center}
+.admin-login-note{font-size:13px;color:#64748b;text-align:center;margin-bottom:18px}
+.admin-login-form{display:grid;gap:12px}
+.admin-login-form input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;box-sizing:border-box}
+.admin-login-form button{background:#7c3aed;color:#fff;border:0;border-radius:9px;padding:12px;font-weight:800;cursor:pointer}
+.admin-login-form button:hover{background:#5b21b6}
+#adminLoginMessage{min-height:22px;text-align:center;font-weight:700;margin:10px 0 0}
+@media(max-width:600px){#adminLoginPage{width:calc(100% - 20px);box-sizing:border-box;padding:18px}}
+</style>
+
   <link rel="canonical" href="https://dnyanug138-alt.github.io/Prayag-Study-Hub/">
 </head>
 
@@ -517,7 +532,7 @@ button:hover {
     <a href="#premiumSeries">🏆 Premium Plans</a>
     <a href="#studyGuidance">📚 अभ्यास मार्गदर्शन</a>
     <a href="#studentAuthPanel" class="student-nav-link">🎓 Student Login</a>
-    <a href="#adminLoginPage" class="admin-nav-link">🔐 Admin Login</a>
+    <a href="#adminLoginPage" class="admin-login-nav-link">🔐 Admin Login</a>
     <a href="#aboutUs">About Us</a>
 <a href="#contactUs">Contact Us</a>
   </nav>
@@ -1222,6 +1237,86 @@ function showAuthOptions() {
 
 
 
+
+<!-- ADMIN LOGIN -->
+<section id="adminLoginPage" class="card" aria-label="Admin Login">
+  <h2>🔐 Admin Login</h2>
+  <p class="admin-login-note">Prayag Study Hub Admin Panel मध्ये प्रवेश करण्यासाठी Admin Email आणि Password वापरा.</p>
+  <div class="admin-login-form">
+    <input id="adminEmailBox" type="email" autocomplete="username" placeholder="Admin Email">
+    <input id="adminPasswordBox" type="password" autocomplete="current-password" placeholder="Admin Password">
+    <button id="adminLoginButton" type="button" onclick="adminLoginFromHome()">🔐 Admin Login करा</button>
+  </div>
+  <p id="adminLoginMessage" role="status"></p>
+</section>
+
+
+<script>
+// PRAYAG STUDY HUB ADMIN LOGIN
+const prayagFirebaseConfig = {
+  apiKey: "AIzaSyAQlAw96dP_2TbMNsP94olt1Q4f-TB1kNQ",
+  authDomain: "danny-competative-academy.firebaseapp.com",
+  projectId: "danny-competative-academy"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(prayagFirebaseConfig);
+}
+const prayagAuth = firebase.auth();
+const prayagDb = firebase.firestore();
+
+async function adminLoginFromHome(){
+  const emailEl=document.getElementById("adminEmailBox");
+  const passwordEl=document.getElementById("adminPasswordBox");
+  const button=document.getElementById("adminLoginButton");
+  const msg=document.getElementById("adminLoginMessage");
+  const email=(emailEl.value||"").trim();
+  const password=passwordEl.value||"";
+
+  if(!email || !password){
+    msg.style.color="#b45309";
+    msg.textContent="Admin Email आणि Password दोन्ही भरा.";
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Login तपासत आहे...";
+  msg.style.color="#475569";
+  msg.textContent="Admin access तपासत आहे...";
+
+  try{
+    const credential=await prayagAuth.signInWithEmailAndPassword(email,password);
+    const user=credential.user;
+    const adminDoc=await prayagDb.collection("Admins").doc(user.uid).get();
+
+    if(!adminDoc.exists || adminDoc.data().role !== "admin"){
+      await prayagAuth.signOut();
+      msg.style.color="#b91c1c";
+      msg.textContent="या account ला Admin access नाही.";
+      return;
+    }
+
+    msg.style.color="#15803d";
+    msg.textContent="Admin Login यशस्वी! Admin Panel उघडत आहे...";
+    setTimeout(()=>{ window.location.href="admin.html"; },500);
+  }catch(error){
+    let message="Login करता आले नाही.";
+    if(error.code === "auth/invalid-credential" || error.code === "auth/wrong-password" || error.code === "auth/user-not-found") message="Admin Email किंवा Password चुकीचा आहे.";
+    else if(error.code === "auth/too-many-requests") message="खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.";
+    else message="Login Error: "+(error.message||error);
+    msg.style.color="#b91c1c";
+    msg.textContent=message;
+  }finally{
+    button.disabled=false;
+    button.textContent="🔐 Admin Login करा";
+  }
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const p=document.getElementById("adminPasswordBox");
+  if(p) p.addEventListener("keydown",e=>{if(e.key==="Enter") adminLoginFromHome();});
+});
+</script>
 <!-- STUDENT LOGIN / REGISTRATION -->
 <section id="studentAuthPanel" class="card" style="max-width:500px;margin:25px auto;">
   <h2>🎓 Student Login / Register</h2>
