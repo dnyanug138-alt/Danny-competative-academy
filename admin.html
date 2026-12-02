@@ -46,10 +46,10 @@ table{max-width:100%}
 
 <header>
   <div class="brand"><div class="brand-icon">📚</div><div><h1>Prayag Study Hub</h1><p>Professional Admin Control Center</p></div></div>
-  <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="openAdminTestMode()">🧪 सर्व Plans तपासा</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
+  <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
-  <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#offers">Offers</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
+  <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
 </nav>
 
 <main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section><div id="pageMessage" class="message page-message"></div>
@@ -73,24 +73,6 @@ table{max-width:100%}
   <p>विद्यार्थ्याने भरलेला Transaction ID तपासूनच संबंधित परीक्षेचा Premium Access सुरू करा.</p>
   <button type="button" onclick="loadPaymentRequests()">Payment Requests Refresh करा</button>
   <div id="paymentRequestsAdmin">Payment Requests लोड होत आहेत...</div>
-</div>
-
-<div class="card" id="offers">
-  <div class="section-head"><div><h2>🎁 Premium Offer Management</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
-  <p class="small">प्रत्येक परीक्षेसाठी Basic, Silver, Gold आणि Premium Plan ची किंमत व वैधता स्वतंत्र ठरवा.</p>
-  <label>परीक्षा निवडा</label>
-  <select id="offerExam">
-    <option value="police">पोलीस भरती</option><option value="talathi">तलाठी भरती</option><option value="saralseva">सरळसेवा</option><option value="health">आरोग्य सेवक</option><option value="railway">Railway</option><option value="ssc">SSC</option><option value="sscchsl">SSC CHSL</option><option value="ssccgl">SSC CGL</option><option value="groupc">Combined Group C</option><option value="mpsc">MPSC</option><option value="banking">Banking</option>
-  </select>
-  <label>Plan निवडा</label>
-  <select id="offerPlanId"><option value="basic">Basic</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="premium">Premium</option></select>
-  <input id="offerPrice" type="number" min="1" placeholder="किंमत (₹)">
-  <input id="offerDays" type="number" min="1" placeholder="वैधता दिवसांमध्ये">
-  <textarea id="offerFeatures" placeholder="प्रत्येक सुविधा वेगळ्या ओळीत लिहा"></textarea>
-  <button type="button" onclick="savePremiumOffer()">Offer Save / Update करा</button>
-  <p id="offerMessage" class="message"></p>
-  <button type="button" onclick="loadPremiumOffersAdmin()">Offers Refresh करा</button>
-  <div id="premiumOffersAdminList">Offers यादी येथे दिसेल.</div>
 </div>
 
 <div class="card" id="materials">
@@ -474,10 +456,6 @@ function goHome(){
   window.location.href = "index.html";
 }
 
-function openAdminTestMode(){
-  window.location.href = "index.html?adminTest=1#premiumSeries";
-}
-
 async function changeAdminPassword(){
   const user = auth.currentUser;
   if(!user || !user.email){ alert("Admin Login पुन्हा करा."); return; }
@@ -720,7 +698,7 @@ async function addMCQ(){
   if(!Number.isInteger(testNumber) || testNumber < 1 || testNumber > 50){ msg.innerText = "Test Number 1 ते 50 निवडा."; return; }
   if(testType === "free" && testNumber > (exam === "Police Bharti" ? 30 : 5)){msg.innerText=exam === "Police Bharti" ? "पोलीस भरती Free Test फक्त 1 ते 30 आहेत." : "या परीक्षेसाठी Free Test फक्त 1 ते 5 आहेत.";return;}
   if(testType === "trial" && (exam!=="Police Bharti" || testNumber>5)){msg.innerText="₹1 Try Test फक्त Police Bharti Test 1 ते 5 साठी आहे.";return;}
-  if(testType === "paid" && testNumber < 6){msg.innerText="Paid Test साठी Test Number 6 ते 50 निवडा.";return;}
+  if(testType === "paid" && ((exam === "Railway" && (testNumber < 1 || testNumber > 20)) || (exam !== "Railway" && testNumber < 6))){msg.innerText = exam === "Railway" ? "Railway Paid Test साठी Test Number 1 ते 20 निवडा." : "Paid Test साठी Test Number 6 ते 50 निवडा.";return;}
   if(testType === "paid" && !planId){msg.innerText="Paid Test साठी Active Plan निवडा.";return;}
 
   msg.innerText = "प्रश्न Save होत आहे...";
@@ -910,39 +888,6 @@ async function deleteMCQ(id){
     alert("प्रश्न यशस्वीपणे Delete झाला!");
     await loadMCQQuestions();
   } catch(error) { alert("Delete Error: " + error.message); console.error(error); }
-}
-
-// PREMIUM OFFER MANAGEMENT
-const offerExamLabels={police:"पोलीस भरती",talathi:"तलाठी भरती",saralseva:"सरळसेवा",health:"आरोग्य सेवक",railway:"Railway",ssc:"SSC",sscchsl:"SSC CHSL",ssccgl:"SSC CGL",groupc:"Combined Group C",mpsc:"MPSC",banking:"Banking"};
-const offerPlanLabels={basic:"Basic",silver:"Silver",gold:"Gold",premium:"Premium"};
-function savePremiumOffer(){
-  const examKey=document.getElementById("offerExam").value;
-  const planId=document.getElementById("offerPlanId").value;
-  const price=Number(document.getElementById("offerPrice").value);
-  const days=Number(document.getElementById("offerDays").value);
-  const features=document.getElementById("offerFeatures").value.split("\n").map(x=>x.trim()).filter(Boolean);
-  const msg=document.getElementById("offerMessage");
-  if(!price||price<1||!days||days<1){msg.textContent="योग्य किंमत आणि वैधता दिवस भरा.";return;}
-  const data={examKey,planId,name:offerPlanLabels[planId],price,days,features,active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  db.collection("premiumOffers").doc(examKey+"_"+planId).set(data,{merge:true})
-    .then(()=>{msg.textContent="Offer Save / Update झाली.";loadPremiumOffersAdmin();
-    loadTestSeriesAdmin();})
-    .catch(error=>{msg.textContent="Save Error: "+error.message;});
-}
-async function loadPremiumOffersAdmin(){
-  const box=document.getElementById("premiumOffersAdminList");if(!box)return;box.textContent="Offers लोड होत आहेत...";
-  try{
-    const snap=await db.collection("premiumOffers").get();box.innerHTML="";
-    if(snap.empty){box.textContent="सध्या Default Offers लागू आहेत. येथे केलेले बदल विद्यार्थ्यांना दिसतील.";return;}
-    snap.forEach(doc=>{
-      const d=doc.data();const item=document.createElement("div");item.className="item";
-      const title=document.createElement("strong");title.textContent=(offerExamLabels[d.examKey]||d.examKey)+" • "+(d.name||d.planId)+" • ₹"+d.price+" / "+d.days+" दिवस";
-      const features=document.createElement("p");features.textContent=(d.features||[]).join(" • ");
-      const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{document.getElementById("offerExam").value=d.examKey;document.getElementById("offerPlanId").value=d.planId;document.getElementById("offerPrice").value=d.price;document.getElementById("offerDays").value=d.days;document.getElementById("offerFeatures").value=(d.features||[]).join("\n");document.getElementById("offerExam").scrollIntoView({behavior:"smooth",block:"center"});};
-      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("premiumOffers").doc(doc.id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadPremiumOffersAdmin();};
-      item.append(title,features,edit,toggle);box.append(item);
-    });
-  }catch(error){box.textContent="Offers लोड Error: "+error.message;}
 }
 
 // CURRENT RECRUITMENT
