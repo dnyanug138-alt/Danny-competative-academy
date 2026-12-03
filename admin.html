@@ -609,7 +609,7 @@ async function loadTestSeriesAdmin(){
       const edit=document.createElement("button");edit.textContent="✏️ Edit";edit.onclick=()=>editTestSeriesConfig(d.id,d);
       const toggle=document.createElement("button");toggle.textContent=d.active===false?"🟢 Publish":"🔴 Hide";toggle.onclick=()=>toggleTestSeries(d.id,d.active!==false);
       const del=document.createElement("button");del.textContent="🗑️ Delete";del.className="delete-btn";del.onclick=()=>deleteTestSeries(d.id);
-      item.append(edit,toggle,del);list.appendChild(item);
+      const preview=document.createElement("button");preview.textContent="🧪 Preview";preview.type="button";preview.onclick=()=>openAdminTestPreview(d);item.append(edit,toggle,del,preview);list.appendChild(item);
     });
   }catch(e){list.innerHTML="Load Error: "+e.message;}
 }
@@ -1370,5 +1370,94 @@ auth.onAuthStateChanged(async function(user){
 
 </script>
 <script>document.addEventListener("DOMContentLoaded",()=>{refreshAllQuestionPlanSelectors();});</script>
+<!-- ADMIN TEST PREVIEW: payment/membership bypass is limited to this Admin Panel preview only. -->
+<div id="adminTestPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99999;padding:20px;overflow:auto">
+  <div style="max-width:900px;margin:20px auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #e5eaf0;padding-bottom:12px">
+      <div>
+        <h2 id="adminPreviewTitle" style="margin:0">🧪 Test Preview</h2>
+        <p id="adminPreviewMeta" style="margin:5px 0 0;color:#5d6b7a"></p>
+      </div>
+      <button type="button" onclick="closeAdminTestPreview()" style="padding:9px 14px;border:0;border-radius:9px;cursor:pointer">✕ बंद</button>
+    </div>
+    <div id="adminPreviewBody" style="margin-top:18px"></div>
+  </div>
+</div>
+<script>
+/* Admin-only Test Preview. Existing student/payment/membership JavaScript is untouched. */
+let adminPreviewQuestions=[];
+let adminPreviewIndex=0;
+let adminPreviewAnswers={};
+let adminPreviewSeries=null;
+
+async function openAdminTestPreview(series){
+  const modal=document.getElementById('adminTestPreviewModal');
+  const body=document.getElementById('adminPreviewBody');
+  const title=document.getElementById('adminPreviewTitle');
+  const meta=document.getElementById('adminPreviewMeta');
+  if(!modal||!body)return;
+  adminPreviewSeries=series||{};
+  adminPreviewQuestions=[]; adminPreviewIndex=0; adminPreviewAnswers={};
+  title.textContent='🧪 '+(series.title||'Test Preview');
+  meta.textContent=(series.exam||'')+' • '+String(series.testType||'').toUpperCase()+' • Test '+(series.testNumber||'')+(series.planId?' • Plan: '+series.planId:'');
+  body.innerHTML='<div class="item" style="padding:24px;text-align:center">⏳ प्रश्न लोड होत आहेत...</div>';
+  modal.style.display='block';
+  document.body.style.overflow='hidden';
+  try{
+    const snap=await db.collection('mcqQuestions')
+      .where('exam','==',series.exam)
+      .where('testType','==',series.testType)
+      .where('testNumber','==',Number(series.testNumber))
+      .get();
+    snap.forEach(doc=>adminPreviewQuestions.push({id:doc.id,...doc.data()}));
+    adminPreviewQuestions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+    if(!adminPreviewQuestions.length){
+      body.innerHTML='<div class="item" style="padding:24px">📭 या Test साठी प्रश्न उपलब्ध नाहीत.<br><small>Bulk Question Builder मधून प्रश्न जोडा.</small></div>';
+      return;
+    }
+    renderAdminPreviewQuestion();
+  }catch(e){
+    body.innerHTML='<div class="item" style="padding:24px;color:#b00020">Preview Load Error: '+escapeAdminPreviewHtml(e.message||e)+'</div>';
+  }
+}
+function escapeAdminPreviewHtml(v){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function renderAdminPreviewQuestion(){
+  const body=document.getElementById('adminPreviewBody');
+  const q=adminPreviewQuestions[adminPreviewIndex];
+  if(!q)return;
+  const opts=[['a',q.optionA??q.a??q.options?.a??''],['b',q.optionB??q.b??q.options?.b??''],['c',q.optionC??q.c??q.options?.c??''],['d',q.optionD??q.d??q.options?.d??'']];
+  const selected=adminPreviewAnswers[q.id]||'';
+  const answered=Object.keys(adminPreviewAnswers).length;
+  body.innerHTML='';
+  const progress=document.createElement('div');progress.style.cssText='font-weight:700;margin-bottom:12px';progress.textContent='प्रश्न '+(adminPreviewIndex+1)+' / '+adminPreviewQuestions.length+' • Attempted: '+answered;
+  const question=document.createElement('div');question.style.cssText='font-size:18px;font-weight:700;line-height:1.6;margin:14px 0';question.textContent=q.question||q.questionText||q.text||'';
+  body.append(progress,question);
+  const optBox=document.createElement('div');optBox.style.cssText='display:grid;gap:10px';
+  opts.forEach(([key,val])=>{
+    const b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:14px;border:1px solid #dbe4ef;border-radius:10px;background:'+(selected===key?'#e7f3ff':'#fff')+';cursor:pointer';b.textContent=key.toUpperCase()+'. '+String(val);b.onclick=()=>{adminPreviewAnswers[q.id]=key;renderAdminPreviewQuestion()};optBox.appendChild(b);
+  });
+  const nav=document.createElement('div');nav.style.cssText='display:flex;justify-content:space-between;gap:10px;margin-top:20px';
+  const prev=document.createElement('button');prev.type='button';prev.textContent='← मागील';prev.disabled=adminPreviewIndex===0;prev.onclick=()=>{adminPreviewIndex--;renderAdminPreviewQuestion()};
+  const next=document.createElement('button');next.type='button';next.textContent=adminPreviewIndex===adminPreviewQuestions.length-1?'निकाल पहा':'पुढील →';next.onclick=()=>{if(adminPreviewIndex<adminPreviewQuestions.length-1){adminPreviewIndex++;renderAdminPreviewQuestion()}else{showAdminPreviewResult()}};
+  nav.append(prev,next);body.append(optBox,nav);
+}
+function showAdminPreviewResult(){
+  let correct=0;
+  adminPreviewQuestions.forEach(q=>{
+    const correctKey=String(q.correctAnswer??q.answer??q.rightAnswer??q.correct??'').trim().toLowerCase();
+    const chosen=String(adminPreviewAnswers[q.id]||'').trim().toLowerCase();
+    if(chosen && correctKey && chosen===correctKey)correct++;
+  });
+  const total=adminPreviewQuestions.length, attempted=Object.keys(adminPreviewAnswers).length;
+  const body=document.getElementById('adminPreviewBody');
+  body.innerHTML='<div style="text-align:center;padding:25px"><div style="font-size:42px">🏆</div><h2>Admin Preview Result</h2><p style="font-size:20px"><strong>'+correct+' / '+total+'</strong></p><p>Attempted: '+attempted+' • Wrong/Unattempted: '+(total-correct)+'</p><button type="button" onclick="adminPreviewIndex=0;adminPreviewAnswers={};renderAdminPreviewQuestion()">🔄 पुन्हा Test द्या</button></div>';
+}
+function closeAdminTestPreview(){
+  const modal=document.getElementById('adminTestPreviewModal');
+  if(modal)modal.style.display='none';
+  document.body.style.overflow='';
+  adminPreviewQuestions=[];adminPreviewAnswers={};adminPreviewSeries=null;
+}
+</script>
 </body>
 </html>
