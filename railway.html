@@ -174,10 +174,10 @@ function createExamPlanCard(plan){
 async function loadExamPlans(){
   const keys=window.EXAM_PLAN_KEYS;const root=document.getElementById('examPlanSections');const status=document.getElementById('examPlanStatus');root.innerHTML='';
   try{
-    const groups=await Promise.all(keys.map(async key=>{const snap=await examDb.collection('premiumOffers').where('examKey','==',key).get();const plans=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:key,planId:d.planId||'',name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:examMeta[key].name,exam:examMeta[key].exam})});plans.sort((a,b)=>a.price-b.price);return {key,plans}}));
+    const groups=await Promise.all(keys.map(async key=>{const snap=await examDb.collection('examStudyCenterPlans').where('examKey','==',key).get();const plans=[];snap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;plans.push({docId:doc.id,examKey:key,planId:d.planId||'',name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:examMeta[key].name,exam:examMeta[key].exam})});plans.sort((a,b)=>a.price-b.price);return {key,plans}}));
     let total=0;groups.forEach(group=>{const section=document.createElement('section');const h=document.createElement('h3');h.className='exam-subheading';h.textContent=examMeta[group.key].label+' टेस्ट सिरीज';section.appendChild(h);const grid=document.createElement('div');grid.className='exam-plan-grid';if(!group.plans.length){const p=document.createElement('p');p.className='plan-status';p.textContent='या विभागासाठी सध्या Active Plan उपलब्ध नाही. Admin Panel मधून '+examMeta[group.key].label+' Plan तयार करून Active करा.';section.appendChild(p)}else{group.plans.forEach(plan=>grid.appendChild(createExamPlanCard(plan)));section.appendChild(grid);total+=group.plans.length}root.appendChild(section)});
     status.textContent=total+' Active Plans उपलब्ध. प्लॅनची किंमत, वैधता आणि सुविधा Admin Panel मधून नियंत्रित होतात.';
-  }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore premiumOffers वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
+  }catch(error){status.textContent='Plans लोड करता आले नाहीत. Firestore examStudyCenterPlans वाचण्याची परवानगी तपासा. तपशील: '+(error.message||error)}
 }
 function openExamPayment(plan){
   selectedExamPlan=plan;
@@ -200,11 +200,10 @@ async function restorePendingExamPlan(){
   const pendingPlanId=params.get('pendingPlanId');
   if(!pendingPlanId)return;
   try{
-    let doc=await examDb.collection('premiumOffers').doc(pendingPlanId).get();
-    if(!doc.exists){const snap=await examDb.collection('premiumOffers').where('planId','==',pendingPlanId).limit(1).get();if(!snap.empty)doc=snap.docs[0];}
+    const doc=await examDb.collection('examStudyCenterPlans').doc(pendingPlanId).get();
     if(doc.exists){
       const d=doc.data()||{};
-      openExamPayment({docId:doc.id,examKey:d.examKey||'railway',planId:d.planId||doc.id,name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:d.examName||examMeta[d.examKey||'railway']?.name||'Railway भरती',exam:examMeta[d.examKey||'railway']?.exam||'Railway'});
+      openExamPayment({docId:doc.id,examKey:'railway',planId:d.planId||doc.id,name:d.name||d.planId||'Plan',price:Number(d.price)||0,days:Number(d.days)||0,features:Array.isArray(d.features)?d.features:[],examName:'Railway भरती',exam:'Railway'});
     }
     history.replaceState({},document.title,'railway.html');
   }catch(e){console.warn('Pending Railway Plan restore failed:',e);}
@@ -216,12 +215,10 @@ async function loadRailwayPaidTests(){
   if(!user){box.innerHTML='<div class="plan-status">Premium Test Series पाहण्यासाठी Student Login करा.</div>';return;}
   try{
     const snap=await examDb.collection('students').doc(user.uid).get();
-    const memberships=(snap.data()||{}).memberships||{};
-    const activeEntries=window.EXAM_PLAN_KEYS.map(key=>({key,membership:memberships[key]})).filter(x=>x.membership&&x.membership.active===true);
-    if(!activeEntries.length){box.innerHTML='<div class="plan-status">Payment Admin ने मंजूर केल्यानंतर येथे Railway Paid Test Series दिसतील.</div>';return;}
+    const membership=snap.exists ? ((snap.data()||{}).memberships||{}).railway : null;
+    if(!membership || membership.active!==true){box.innerHTML='<div class="plan-status">Payment Admin ने मंजूर केल्यानंतर येथे Railway Paid Test Series दिसतील.</div>';return;}
     const testsSnap=await examDb.collection('testSeries').where('exam','==','Railway').get();
-    const tests=[];testsSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;if(String(d.testType||'').toLowerCase()!=='paid')return;const matches=activeEntries.some(x=>{const m=x.membership; return (!d.examKey || d.examKey===x.key) && (!d.planId || !m.planId || d.planId===m.planId);});
-      if(!matches)return;tests.push({id:doc.id,...d});});
+    const tests=[];testsSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;if(String(d.testType||'').toLowerCase()!=='paid')return;if(d.planId && membership.planId && d.planId!==membership.planId)return;tests.push({id:doc.id,...d});});
     tests.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0));
     if(!tests.length){box.innerHTML='<div class="plan-status">तुमचा Plan Active आहे, पण सध्या त्यासाठी Published Test Series उपलब्ध नाही.</div>';return;}
     tests.forEach(t=>{
@@ -233,7 +230,7 @@ async function loadRailwayPaidTests(){
     });
   }catch(e){box.innerHTML='<div class="plan-status">Test Series लोड करता आली नाही: '+(e.message||e)+'</div>';}
 }
-async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,offerId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({examKey:selectedExamPlan.examKey,planId:selectedExamPlan.planId}));}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
+async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=document.getElementById('examTxnId').value.trim(),msg=document.getElementById('examPaymentMessage'),btn=document.getElementById('examSendRequest');if(!user){msg.textContent='कृपया आधी Student Login करा.';return}if(!selectedExamPlan){msg.textContent='आधी Plan निवडा.';return}if(!txn){msg.textContent='Payment Transaction ID / UTR नंबर भरा.';return}btn.disabled=true;msg.textContent='Payment Request पाठवत आहोत...';try{await examDb.collection('paymentRequests').add({uid:user.uid,email:user.email||'',examKey:selectedExamPlan.examKey,examName:selectedExamPlan.examName,exam:selectedExamPlan.exam,planId:selectedExamPlan.planId,planDocId:selectedExamPlan.docId,planName:selectedExamPlan.name,amount:selectedExamPlan.price,days:selectedExamPlan.days,durationDays:selectedExamPlan.days,transactionId:txn,utr:txn,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});try{localStorage.setItem('prayagAwaitingApproval',JSON.stringify({exam:'railway',planId:selectedExamPlan.planId}));}catch(e){}msg.textContent='Payment Request यशस्वीपणे पाठवली. Admin मंजुरीनंतर Plan Active होईल.';document.getElementById('examTxnId').value=''}catch(error){msg.textContent='Request पाठवता आली नाही: '+(error.message||error)}finally{btn.disabled=false}}
 function watchRailwayApproval(user){
   if(!user)return;
   examDb.collection('students').doc(user.uid).onSnapshot(snap=>{
