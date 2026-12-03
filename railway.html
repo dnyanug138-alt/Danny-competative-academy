@@ -215,7 +215,8 @@ async function loadRailwayPaidTests(){
   if(!user){box.innerHTML='<div class="plan-status">Premium Test Series पाहण्यासाठी Student Login करा.</div>';return;}
   try{
     const snap=await examDb.collection('students').doc(user.uid).get();
-    const membership=snap.exists ? ((snap.data()||{}).memberships||{}).railway : null;
+    const membershipMap=snap.exists ? ((snap.data()||{}).memberships||{}) : {};
+    const membership=membershipMap.railway || membershipMap.railway_ntpc_ug || membershipMap.railway_group_d || membershipMap.railway_ntpc_graduate || membershipMap.railway_rpf || membershipMap.railway_alp || membershipMap.railway_technician || null;
     if(!membership || membership.active!==true){box.innerHTML='<div class="plan-status">Payment Admin ने मंजूर केल्यानंतर येथे Railway Paid Test Series दिसतील.</div>';return;}
     const testsSnap=await examDb.collection('testSeries').where('exam','==','Railway').get();
     const tests=[];testsSnap.forEach(doc=>{const d=doc.data()||{};if(d.active===false)return;if(String(d.testType||'').toLowerCase()!=='paid')return;if(d.planId && membership.planId && d.planId!==membership.planId)return;tests.push({id:doc.id,...d});});
@@ -234,7 +235,7 @@ async function sendExamPaymentRequest(){const user=examAuth.currentUser,txn=docu
 function watchRailwayApproval(user){
   if(!user)return;
   examDb.collection('students').doc(user.uid).onSnapshot(snap=>{
-    const d=snap.exists?(snap.data()||{}):{};const m=d.memberships&&d.memberships.railway;
+    const d=snap.exists?(snap.data()||{}):{};const memberships=d.memberships||{};const m=memberships.railway||memberships.railway_ntpc_ug||memberships.railway_group_d||memberships.railway_ntpc_graduate||memberships.railway_rpf||memberships.railway_alp||memberships.railway_technician;
     if(!(m&&m.active===true))return;
     let waiting=false;try{const x=JSON.parse(localStorage.getItem('prayagAwaitingApproval')||'null');waiting=!!(x&&x.exam==='railway');if(waiting)localStorage.removeItem('prayagAwaitingApproval');}catch(e){}
     if(waiting)window.location.replace('test-series.html?exam=railway');
