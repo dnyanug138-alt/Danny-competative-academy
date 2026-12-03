@@ -38,7 +38,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div class="header-actions"><button class="home-btn" onclick="goHome()">🏠 Website</button><button class="home-btn" type="button" onclick="changeAdminPassword()">🔑 Password बदला</button><button class="home-btn" type="button" onclick="adminLogout()">🚪 Logout</button></div>
 </header>
 <nav class="topnav">
-  <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Offers</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
+  <a href="#overview">Overview</a><a href="#students">Students</a><a href="#payments">Payments</a><a href="#examStudyCenterPlans">Plans</a><a href="#materials">Materials</a><a href="#series">Test Series</a><a href="#bulkQuestions">Bulk Questions</a><a href="#questions">Questions</a><a href="#bharti">Bharti</a><a href="#results">निकाल</a><a href="#news">Current Affairs</a>
 </nav>
 
 <main class="container"><section id="overview" class="welcome"><h2>Admin Dashboard</h2><p>Website, students, payments, test series, questions आणि content एकाच ठिकाणी manage करा.</p></section><div id="pageMessage" class="message page-message"></div>
@@ -58,7 +58,7 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
 </div>
 
 <div class="card" id="payments">
-  <div class="section-head"><div><h2>💳 Premium Payment Approval</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
+  <div class="section-head"><div><h2>💳 Payment Approval</h2></div><span class="section-tag">ADMIN CONTROL</span></div>
   <p>विद्यार्थ्याने भरलेला Transaction ID तपासूनच संबंधित परीक्षेचा Premium Access सुरू करा.</p>
   <button type="button" onclick="loadPaymentRequests()">Payment Requests Refresh करा</button>
   <div id="paymentRequestsAdmin">Payment Requests लोड होत आहेत...</div>
@@ -636,7 +636,7 @@ async function getAdminActivePlans(exam){
   const key=({"Police Bharti":"police","Delhi Police":"delhipolice","Talathi Bharti":"talathi","Saralseva":"saralseva","Saralseva - Gramsevak":"saral_gramsevak","Saralseva - Health Worker":"saral_health_worker","Saralseva - Health Sevika":"saral_health_sevika","Saralseva - Health Supervisor":"saral_health_supervisor","Saralseva - Junior Assistant":"saral_junior_assistant","Saralseva - Junior Accounts":"saral_junior_accounts","Saralseva - Extension Agriculture":"saral_extension_agri","Saralseva - Extension Education":"saral_extension_education","Saralseva - Livestock Supervisor":"saral_livestock","Saralseva - Forest Guard":"saral_forest_guard","Saralseva - Land Surveyor":"saral_land_surveyor","Saralseva - Junior Engineer":"saral_junior_engineer","Health Worker":"health","SSC":"ssc","SSC - MTS":"ssc_mts","SSC - GD":"ssc_gd","SSC CHSL":"sscchsl","SSC - Selection Post":"ssc_selection_post","SSC CGL":"ssccgl","Railway":"railway","Railway - RRB Group D":"railway_group_d","Railway - RRB NTPC UG":"railway_ntpc_ug","Railway - RRB NTPC Graduate":"railway_ntpc_graduate","Railway - RPF":"railway_rpf","Railway - RRB ALP":"railway_alp","Railway - RRB Technician":"railway_technician","Combined Group C":"groupc","MPSC":"mpsc","Banking":"banking"})[exam];
   let plans=[];
   try{
-    const snap=await db.collection("premiumOffers").where("examKey","==",key).get();
+    const snap=await db.collection("examStudyCenterPlans").where("examKey","==",key).get();
     snap.forEach(doc=>{const d=doc.data();if(d.planId && d.active!==false)plans.push({id:d.planId,name:d.name||d.planId,price:Number(d.price)||0,days:Number(d.days)||0});});
   }catch(e){console.warn("Active plan load failed",e);}
   if(!plans.length) plans=adminDefaultPlans();
@@ -907,7 +907,7 @@ async function deleteMCQ(id){
   } catch(error) { alert("Delete Error: " + error.message); console.error(error); }
 }
 
-// PREMIUM OFFER MANAGEMENT
+// EXAM STUDY CENTER PLAN MANAGEMENT
 const studyCenterExamMap={
   police_center:[
     ["police","पोलीस भरती"],["delhipolice","दिल्ली पोलिस"]
@@ -961,7 +961,7 @@ async function saveExamStudyCenterPlan(){
   if(!planId){msg.textContent="Plan ID भरा.";return;}
   if(!price||price<1||!days||days<1){msg.textContent="योग्य Plan Value आणि Validity भरा.";return;}
   const data={studyCenterKey:centerKey,studyCenterName:studyCenterLabels[centerKey]||centerKey,examKey,examName:studyExamLabels[examKey]||examKey,planId,name,price,days,features,active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  db.collection("premiumOffers").doc(examKey+"_"+planId).set(data,{merge:true})
+  db.collection("examStudyCenterPlans").doc(examKey+"_"+planId).set(data,{merge:true})
     .then(()=>{msg.textContent="Plan यशस्वीपणे Save / Update झाला.";loadExamStudyCenterPlansAdmin();refreshStudyCenterExamOptions();
 loadExamStudyCenterPlansAdmin();
 loadTestSeriesAdmin();})
@@ -970,7 +970,7 @@ loadTestSeriesAdmin();})
 async function loadExamStudyCenterPlansAdmin(){
   const box=document.getElementById("examStudyCenterPlansAdminList");if(!box)return;box.textContent="Plans लोड होत आहेत...";
   try{
-    const snap=await db.collection("premiumOffers").get();box.innerHTML="";
+    const snap=await db.collection("examStudyCenterPlans").get();box.innerHTML="";
     if(snap.empty){box.textContent="अजून कोणताही Study Center Plan तयार केलेला नाही.";return;}
     const docs=[];snap.forEach(doc=>docs.push({id:doc.id,d:doc.data()||{}}));
     docs.sort((a,b)=>String(a.d.studyCenterName||a.d.examName||a.d.examKey||"").localeCompare(String(b.d.studyCenterName||b.d.examName||b.d.examKey||"")));
@@ -983,7 +983,7 @@ async function loadExamStudyCenterPlansAdmin(){
       const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{
         const center=examToStudyCenter[d.examKey]||d.studyCenterKey||"other_center";document.getElementById("studyCenterKey").value=center;refreshStudyCenterExamOptions(d.examKey);document.getElementById("studyCenterExam").value=d.examKey;document.getElementById("studyPlanName").value=d.name||d.planId||"";document.getElementById("studyPlanId").value=d.planId||"";document.getElementById("studyPlanPrice").value=d.price||"";document.getElementById("studyPlanDays").value=d.days||"";document.getElementById("studyPlanFeatures").value=(d.features||[]).join("\n");document.getElementById("examStudyCenterPlans").scrollIntoView({behavior:"smooth",block:"center"});
       };
-      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("premiumOffers").doc(id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadExamStudyCenterPlansAdmin();};
+      const toggle=document.createElement("button");toggle.textContent=d.active===false?"Activate":"Deactivate";toggle.className=d.active===false?"":"delete-btn";toggle.onclick=async()=>{await db.collection("examStudyCenterPlans").doc(id).update({active:d.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadExamStudyCenterPlansAdmin();};
       item.append(title,features,edit,toggle);box.append(item);
     });
   }catch(error){box.textContent="Plans लोड Error: "+error.message;}
@@ -992,11 +992,11 @@ async function loadExamStudyCenterPlansAdmin(){
 // ADMIN-ONLY PLAN PREVIEW: विद्यार्थी पेमेंट न करता हा विभाग पाहू शकत नाहीत.
 const adminPlanExamMap={police:"Police Bharti",delhipolice:"Delhi Police",talathi:"Talathi Bharti",saralseva:"Saralseva",health:"Health Worker",railway_ntpc_ug:"Railway",railway_ntpc_graduate:"Railway",railway_group_d:"Railway",railway_alp:"Railway",railway_rpf:"Railway",railway_technician:"Railway",railway:"Railway",ssc:"SSC (General)",ssc_mts:"SSC - MTS",ssc_gd:"SSC - GD",sscchsl:"SSC CHSL",ssc_selection_post:"SSC - Selection Post",ssccgl:"SSC CGL",groupc:"Combined Group C",mpsc:"MPSC",banking:"Banking"};
 function closeAdminPlanPreview(){const modal=document.getElementById("adminPlanPreview");if(modal)modal.style.display="none";}
-async function openAdminPlanPreview(examKey,planId,planName,offerData={}){
+async function openAdminPlanPreview(examKey,planId,planName,planData={}){
   const modal=document.getElementById("adminPlanPreview"),title=document.getElementById("adminPlanPreviewTitle"),meta=document.getElementById("adminPlanPreviewMeta"),content=document.getElementById("adminPlanPreviewContent");
   if(!modal||!content)return;
-  modal.style.display="flex";title.textContent=(offerExamLabels[examKey]||examKey)+" • "+(planName||planId)+" Preview";
-  meta.textContent="₹"+(Number(offerData.price)||0)+" • "+(Number(offerData.days)||0)+" दिवस • फक्त Admin Preview";
+  modal.style.display="flex";title.textContent=(studyExamLabels[examKey]||examKey)+" • "+(planName||planId)+" Preview";
+  meta.textContent="₹"+(Number(planData.price)||0)+" • "+(Number(planData.days)||0)+" दिवस • फक्त Admin Preview";
   content.textContent="या Plan मधील प्रश्नपत्रिका लोड होत आहेत...";
   try{
     const expectedExam=adminPlanExamMap[examKey]||examKey;
@@ -1011,7 +1011,7 @@ async function openAdminPlanPreview(examKey,planId,planName,offerData={}){
     });
     questions.sort((a,b)=>(Number(a.testNumber)||0)-(Number(b.testNumber)||0)||(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
     content.innerHTML="";
-    const features=Array.isArray(offerData.features)?offerData.features:[];
+    const features=Array.isArray(planData.features)?planData.features:[];
     const featureBlock=document.createElement("div");featureBlock.className="item";
     const featureTitle=document.createElement("strong");featureTitle.textContent="या Plan मध्ये समाविष्ट सुविधा";featureBlock.appendChild(featureTitle);
     const featureText=document.createElement("p");featureText.textContent=features.length?features.join(" • "):"Admin Panel मध्ये या Plan साठी सुविधा नमूद केलेल्या नाहीत.";featureBlock.appendChild(featureText);content.appendChild(featureBlock);
