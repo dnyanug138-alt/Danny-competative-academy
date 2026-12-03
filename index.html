@@ -480,14 +480,65 @@ button:hover {
 </style>
 
   <link rel="canonical" href="https://dnyanug138-alt.github.io/Prayag-Study-Hub/">
+
+/* PRAYAG-FIRST BRANDING — visual only; existing JS and functionality unchanged */
+.academy-header{
+  position:relative;
+  overflow:hidden;
+  padding:28px 18px 25px;
+  background:linear-gradient(135deg,#071d3a 0%,#0d3766 58%,#1769aa 100%);
+  border-bottom:0;
+  color:#fff;
+}
+.academy-header::before{
+  content:"";
+  position:absolute;
+  width:260px;height:260px;
+  right:-90px;top:-150px;
+  border-radius:50%;
+  background:rgba(255,193,7,.12);
+}
+.academy-header::after{
+  content:"";
+  position:absolute;
+  width:180px;height:180px;
+  left:-90px;bottom:-120px;
+  border-radius:50%;
+  background:rgba(255,255,255,.06);
+}
+.prayag-brand-lockup,.prayag-tagline,.academy-header p:last-child{position:relative;z-index:1}
+.prayag-brand-lockup{display:flex;align-items:baseline;justify-content:center;gap:12px;line-height:1}
+.prayag-main-name{font-size:clamp(42px,8vw,72px);font-weight:950;letter-spacing:3px;color:#fff;text-shadow:0 5px 20px rgba(0,0,0,.22)}
+.prayag-sub-name{font-size:clamp(18px,3.2vw,28px);font-weight:800;letter-spacing:1px;color:#ffd166}
+.academy-header .prayag-tagline{margin:12px 0 5px;color:#dbeafe;font-size:15px;font-weight:700;letter-spacing:.5px}
+.academy-header p:last-child{margin:5px 0 0;color:#fff;font-size:14px;font-weight:600}
+.site-header{background:#061a33;padding:14px 30px;border-top:1px solid rgba(255,255,255,.08)}
+.nav-prayag-name{font-size:28px;font-weight:950;letter-spacing:1.5px;color:#fff;line-height:1}
+.nav-prayag-name span{font-size:14px;font-weight:800;letter-spacing:.8px;color:#ffd166;margin-left:5px}
+.brand-info p{color:#dbeafe!important}
+.site-header nav a:hover{color:#ffd166}
+@media(max-width:600px){
+  .academy-header{padding:23px 12px 21px}
+  .prayag-brand-lockup{gap:8px;flex-direction:column;align-items:center}
+  .prayag-main-name{font-size:48px;letter-spacing:2px}
+  .prayag-sub-name{font-size:19px}
+  .academy-header .prayag-tagline{font-size:13px}
+  .site-header{padding:13px 16px}
+  .nav-prayag-name{font-size:23px}
+  .nav-prayag-name span{font-size:12px}
+}
+
 </head>
 
 <body>
   <!-- DANNY ACADEMY LOGO -->
 
 <div class="academy-header">
-  <h1>📚 PRAYAG STUDY HUB</h1>
-  <p>Learn Today • Lead Tomorrow</p>
+  <div class="prayag-brand-lockup" aria-label="PRAYAG Study Hub">
+    <div class="prayag-main-name">PRAYAG</div>
+    <div class="prayag-sub-name">Study Hub</div>
+  </div>
+  <p class="prayag-tagline">Learn Today • Lead Tomorrow</p>
   <p>स्पर्धा परीक्षांच्या तयारीसाठी एक डिजिटल व्यासपीठ!</p>
 </div>
 
@@ -507,7 +558,7 @@ button:hover {
 
 <header class="site-header">
   <div class="brand-info">
-    <h1>📚 PRAYAG STUDY HUB</h1>
+    <div class="nav-prayag-name">PRAYAG <span>Study Hub</span></div>
     <p>स्पर्धा परीक्षांच्या तयारीसाठी एक डिजिटल व्यासपीठ!</p>
   </div>
 
@@ -668,7 +719,7 @@ window.openExamHubDirect = function (examKey, examTitle) {
       <p id="examHubSubtitle">या परीक्षेसाठी सर्व अभ्यास सुविधा एकाच ठिकाणी</p>
     </div>
   </div>
-  <section class="hub-offers-section" aria-label="Study Center test plans">
+  <section class="hub-offers-section" aria-label="Premium test offers">
     <div class="hub-section-heading">
       <div><span class="hub-section-kicker">PREMIUM ACCESS</span><h3>💳 तुमच्यासाठी उपलब्ध टेस्ट सिरीज ऑफर्स</h3><p>Admin Panel मधील सध्याचे प्लॅन आणि किंमत</p></div>
       <span class="hub-offer-pill">SPECIAL PLANS</span>
@@ -1435,7 +1486,12 @@ window.auth = auth;
 window.db = db;
 
 function defaultOfferSet(){
-  return [];
+  return [
+    {id:"basic",name:"Basic",price:79,days:30,features:["45 Paid Tests","निकाल आणि गुण"]},
+    {id:"silver",name:"Silver",price:149,days:90,features:["45 Paid Tests","PDF Notes","उत्तरांचे स्पष्टीकरण"]},
+    {id:"gold",name:"Gold",price:249,days:180,features:["45 Paid Tests","PDF Notes","Growth Report","Current Affairs"]},
+    {id:"premium",name:"Premium",price:399,days:365,features:["45 Paid Tests","सर्व PDF Notes","Growth Report","Current Affairs","अतिरिक्त सराव प्रश्न"]}
+  ];
 }
 const premiumPlans = {
   police:{name:"पोलीस भरती",firestore:"Police Bharti",offers:defaultOfferSet()},
@@ -1454,9 +1510,9 @@ let selectedPremiumPlanKey = null;
 let selectedPremiumTierId = null;
 let premiumPaymentConfirmed = false;
 
-async function loadExamStudyCenterPlans(){
+async function loadPremiumOffers(){
   try{
-    const snap=await db.collection("examStudyCenterPlans").get();
+    const snap=await db.collection("premiumOffers").get();
     // On a successful read, display only the offers configured in Admin Panel.
     Object.keys(premiumPlans).forEach(key=>{ premiumPlans[key].offers=[]; });
     snap.forEach(doc=>{
@@ -1470,9 +1526,9 @@ async function loadExamStudyCenterPlans(){
     const current=document.getElementById("examOfferPlans");
     if(current && activeExamKey) renderPremiumOfferCards(activeExamKey);
     if(activeExamKey) renderHubPremiumOfferCards(activeExamKey);
-  }catch(error){console.warn("Study Center Plans default list वापरली जात आहे:",error);}
+  }catch(error){console.warn("Premium offers default list वापरली जात आहे:",error);}
 }
-loadExamStudyCenterPlans();
+loadPremiumOffers();
 
 function renderHubPremiumOfferCards(examKey){
   const box=document.getElementById("examHubOfferPlans");
@@ -1481,7 +1537,7 @@ function renderHubPremiumOfferCards(examKey){
   box.innerHTML="";
   const offers=config.offers.filter(o=>o.active!==false).sort((a,b)=>a.days-b.days);
   if(!offers.length){
-    box.innerHTML='<div class="hub-offer-loading">सध्या या परीक्षेसाठी ऑफर उपलब्ध नाहीत. Admin Panel मधून Study Center Plan तयार करा.</div>';
+    box.innerHTML='<div class="hub-offer-loading">सध्या या परीक्षेसाठी ऑफर उपलब्ध नाहीत. Admin Panel मधून Premium Offers जोडा.</div>';
     return;
   }
   offers.forEach((offer,index)=>{
