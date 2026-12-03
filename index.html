@@ -616,11 +616,6 @@ button:hover {
 </section>
 
 
-<div class="try-test-home-banner" style="max-width:900px;margin:14px auto 22px;padding:16px 20px;border:2px solid #f59e0b;border-radius:16px;background:linear-gradient(135deg,#fff7df,#ffffff);text-align:center;box-shadow:0 8px 24px rgba(245,158,11,.12);">
-  <div style="font-size:20px;font-weight:800;color:#b45309;">🔥 तुमच्या Test Series ची सुरुवात करा, फक्त ₹1 मध्ये!</div>
-  <div style="margin-top:6px;color:#475569;font-weight:600;">5 Police Bharti CBT Try Tests • फक्त ₹1 मध्ये</div>
-  <button type="button" onclick="selectPoliceTrySeries()" style="margin-top:10px;background:#d97706;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer;">फक्त ₹1 मध्ये Try Test सुरू करा →</button>
-</div>
 
 <!-- QUICK ACCESS: STUDENT LOGIN ONLY -->
 <section class="home-quick-access" aria-label="विद्यार्थी प्रवेश">
@@ -753,8 +748,7 @@ window.openExamHubDirect = function (examKey, examTitle) {
   <div class="hub-section-heading category-heading"><div><span class="hub-section-kicker">STUDY ZONE</span><h3>अभ्यासाची सुविधा निवडा</h3></div></div>
   <div class="exam-category-grid">
     <div class="card test-card"><div class="test-icon">📝</div><h3>Free Mock Test</h3><p>मोफत सराव परीक्षा</p><button type="button" onclick="showExamCategory('free')">Open →</button></div>
-    <div class="card test-card"><div class="test-icon">💳</div><h3>Paid Mock Test</h3><p>मासिक आणि वार्षिक टेस्ट</p><button type="button" onclick="showExamCategory('paid')">Open →</button></div>
-    <div class="card test-card" id="policeTryTestCategoryCard" style="display:none;border:2px solid #f59e0b;background:linear-gradient(145deg,#fff7df,#ffffff);"><div class="test-icon">🔥</div><h3>₹1 Try Test Series</h3><p>फक्त ₹1 मध्ये 5 Police Bharti CBT Tests</p><button type="button" onclick="showExamCategory('trial')" style="background:#d97706;">फक्त ₹1 मध्ये सुरू करा →</button></div>
+    <div class="card test-card"><div class="test-icon">💳</div><h3>Paid Mock Test</h3><p>मासिक आणि वार्षिक टेस्ट</p><button type="button" onclick="showExamCategory('paid')">Open →</button></div><h3>₹1 Try Test Series</h3><p>फक्त ₹1 मध्ये 5 Police Bharti CBT Tests</p><button type="button" onclick="showExamCategory('trial')" style="background:#d97706;">फक्त ₹1 मध्ये सुरू करा →</button></div>
     <div class="card test-card"><div class="test-icon">📚</div><h3>Study Material</h3><p>नोट्स आणि अभ्यास साहित्य</p><button type="button" onclick="showExamCategory('study')">Open →</button></div>
     <div class="card test-card"><div class="test-icon">📄</div><h3>Old Question Papers</h3><p>मागील वर्षांच्या प्रश्नपत्रिका</p><button type="button" onclick="showExamCategory('papers')">Open →</button></div>
     <div class="card test-card"><div class="test-icon">📰</div><h3>Current Affairs</h3><p>चालू घडामोडी</p><button type="button" onclick="showExamCategory('current')">Open →</button></div>
@@ -3634,8 +3628,6 @@ function showExamHub(examKey) {
     if (hubTitle) hubTitle.textContent = (examNames[activeExamKey] || "परीक्षा") + " अभ्यास केंद्र";
     if (hubSubtitle) hubSubtitle.textContent = (examNames[activeExamKey] || "परीक्षा") + " साठी Free आणि Paid टेस्ट, Study Material, Old Papers व Current Affairs";
     renderHubPremiumOfferCards(activeExamKey);
-    const tryCard=document.getElementById("policeTryTestCategoryCard");
-    if(tryCard) tryCard.style.display=activeExamKey==="police" ? "block" : "none";
     if (categoryContent) categoryContent.style.display = "none";
     if (inlineArea) inlineArea.style.display = "none";
 
@@ -3664,7 +3656,7 @@ function showExamCategory(category) {
   const tests = document.getElementById("examTestListSection");
   const generic = document.getElementById("genericExamCategory");
   const title = document.getElementById("examCategoryTitle");
-  const labels = {free:"📝 Free Mock Test",paid:"💳 Paid Mock Test",trial:"🔥 ₹1 Try Test Series – 5 CBT Tests",study:"📚 Study Material",papers:"📄 Old Question Papers",current:"📰 Current Affairs"};
+  const labels = {free:"📝 Free Mock Test",paid:"💳 Paid Mock Test",study:"📚 Study Material",papers:"📄 Old Question Papers",current:"📰 Current Affairs"};
   title.textContent = labels[category] || "अभ्यास विभाग";
   content.style.display = "block";
   tests.style.display = "none";
