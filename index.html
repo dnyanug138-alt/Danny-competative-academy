@@ -1435,12 +1435,7 @@ window.auth = auth;
 window.db = db;
 
 function defaultOfferSet(){
-  return [
-    {id:"basic",name:"Basic",price:79,days:30,features:["45 Paid Tests","निकाल आणि गुण"]},
-    {id:"silver",name:"Silver",price:149,days:90,features:["45 Paid Tests","PDF Notes","उत्तरांचे स्पष्टीकरण"]},
-    {id:"gold",name:"Gold",price:249,days:180,features:["45 Paid Tests","PDF Notes","Growth Report","Current Affairs"]},
-    {id:"premium",name:"Premium",price:399,days:365,features:["45 Paid Tests","सर्व PDF Notes","Growth Report","Current Affairs","अतिरिक्त सराव प्रश्न"]}
-  ];
+  return [];
 }
 const premiumPlans = {
   police:{name:"पोलीस भरती",firestore:"Police Bharti",offers:defaultOfferSet()},
