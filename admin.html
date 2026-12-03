@@ -1404,12 +1404,18 @@ async function openAdminTestPreview(series){
   modal.style.display='block';
   document.body.style.overflow='hidden';
   try{
-    const snap=await db.collection('mcqQuestions')
+    let query=db.collection('mcqQuestions')
       .where('exam','==',series.exam)
       .where('testType','==',series.testType)
-      .where('testNumber','==',Number(series.testNumber))
-      .get();
-    snap.forEach(doc=>adminPreviewQuestions.push({id:doc.id,...doc.data()}));
+      .where('testNumber','==',Number(series.testNumber));
+    const snap=await query.get();
+    snap.forEach(doc=>{
+      const d=doc.data()||{};
+      const questionPlanId=String(d.planId||'');
+      const seriesPlanId=String(series.planId||'');
+      if(series.testType==='paid' && questionPlanId!==seriesPlanId)return;
+      adminPreviewQuestions.push({id:doc.id,...d});
+    });
     adminPreviewQuestions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
     if(!adminPreviewQuestions.length){
       body.innerHTML='<div class="item" style="padding:24px">📭 या Test साठी प्रश्न उपलब्ध नाहीत.<br><small>Bulk Question Builder मधून प्रश्न जोडा.</small></div>';
@@ -1425,7 +1431,7 @@ function renderAdminPreviewQuestion(){
   const body=document.getElementById('adminPreviewBody');
   const q=adminPreviewQuestions[adminPreviewIndex];
   if(!q)return;
-  const opts=[['a',q.optionA??q.a??q.options?.a??''],['b',q.optionB??q.b??q.options?.b??''],['c',q.optionC??q.c??q.options?.c??''],['d',q.optionD??q.d??q.options?.d??'']];
+  const opts=[['A',q.optionA??q.a??q.options?.A??q.options?.a??''],['B',q.optionB??q.b??q.options?.B??q.options?.b??''],['C',q.optionC??q.c??q.options?.C??q.options?.c??''],['D',q.optionD??q.d??q.options?.D??q.options?.d??'']];
   const selected=adminPreviewAnswers[q.id]||'';
   const answered=Object.keys(adminPreviewAnswers).length;
   body.innerHTML='';
@@ -1444,8 +1450,8 @@ function renderAdminPreviewQuestion(){
 function showAdminPreviewResult(){
   let correct=0;
   adminPreviewQuestions.forEach(q=>{
-    const correctKey=String(q.correctAnswer??q.answer??q.rightAnswer??q.correct??'').trim().toLowerCase();
-    const chosen=String(adminPreviewAnswers[q.id]||'').trim().toLowerCase();
+    const correctKey=String(q.correctAnswer??q.answer??q.rightAnswer??q.correct??'').trim().toUpperCase().replace(/^उत्तर[:：]?\s*/, '');
+    const chosen=String(adminPreviewAnswers[q.id]||'').trim().toUpperCase();
     if(chosen && correctKey && chosen===correctKey)correct++;
   });
   const total=adminPreviewQuestions.length, attempted=Object.keys(adminPreviewAnswers).length;
