@@ -456,6 +456,24 @@ button:hover {
 .bharti-home-meta .start{background:#eaf8f0;color:#16734b}
 .bharti-home-open{display:block;margin-top:12px;color:#1769aa;font-weight:700;font-size:13px}
 
+
+/* PRAYAG-FIRST BRANDING — visual only; existing JS and functionality unchanged */
+.academy-header{ position:relative; overflow:hidden; padding:28px 18px 25px; background:linear-gradient(135deg,#071d3a 0%,#0d3766 58%,#1769aa 100%); border-bottom:0; color:#fff; }
+.academy-header::before{ content:""; position:absolute; width:260px;height:260px; right:-90px;top:-150px; border-radius:50%; background:rgba(255,193,7,.12); }
+.academy-header::after{ content:""; position:absolute; width:180px;height:180px; left:-90px;bottom:-120px; border-radius:50%; background:rgba(255,255,255,.06); }
+.prayag-brand-lockup,.prayag-tagline,.academy-header p:last-child{position:relative;z-index:1}
+.prayag-brand-lockup{display:flex;align-items:baseline;justify-content:center;gap:12px;line-height:1}
+.prayag-main-name{font-size:clamp(42px,8vw,72px);font-weight:950;letter-spacing:3px;color:#fff;text-shadow:0 5px 20px rgba(0,0,0,.22)}
+.prayag-sub-name{font-size:clamp(18px,3.2vw,28px);font-weight:800;letter-spacing:1px;color:#ffd166}
+.academy-header .prayag-tagline{margin:12px 0 5px;color:#dbeafe;font-size:15px;font-weight:700;letter-spacing:.5px}
+.academy-header p:last-child{margin:5px 0 0;color:#fff;font-size:14px;font-weight:600}
+.site-header{background:#061a33;padding:14px 30px;border-top:1px solid rgba(255,255,255,.08)}
+.nav-prayag-name{font-size:28px;font-weight:950;letter-spacing:1.5px;color:#fff;line-height:1}
+.nav-prayag-name span{font-size:14px;font-weight:800;letter-spacing:.8px;color:#ffd166;margin-left:5px}
+.brand-info p{color:#dbeafe!important}
+.site-header nav a:hover{color:#ffd166}
+@media(max-width:600px){ .academy-header{padding:23px 12px 21px} .prayag-brand-lockup{gap:8px;flex-direction:column;align-items:center} .prayag-main-name{font-size:48px;letter-spacing:2px} .prayag-sub-name{font-size:19px} .academy-header .prayag-tagline{font-size:13px} .site-header{padding:13px 16px} .nav-prayag-name{font-size:23px} .nav-prayag-name span{font-size:12px} }
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -480,61 +498,13 @@ button:hover {
 </style>
 
   <link rel="canonical" href="https://dnyanug138-alt.github.io/Prayag-Study-Hub/">
-
-/* PRAYAG-FIRST BRANDING — visual only; existing JS and functionality unchanged */
-.academy-header{
-  position:relative;
-  overflow:hidden;
-  padding:28px 18px 25px;
-  background:linear-gradient(135deg,#071d3a 0%,#0d3766 58%,#1769aa 100%);
-  border-bottom:0;
-  color:#fff;
-}
-.academy-header::before{
-  content:"";
-  position:absolute;
-  width:260px;height:260px;
-  right:-90px;top:-150px;
-  border-radius:50%;
-  background:rgba(255,193,7,.12);
-}
-.academy-header::after{
-  content:"";
-  position:absolute;
-  width:180px;height:180px;
-  left:-90px;bottom:-120px;
-  border-radius:50%;
-  background:rgba(255,255,255,.06);
-}
-.prayag-brand-lockup,.prayag-tagline,.academy-header p:last-child{position:relative;z-index:1}
-.prayag-brand-lockup{display:flex;align-items:baseline;justify-content:center;gap:12px;line-height:1}
-.prayag-main-name{font-size:clamp(42px,8vw,72px);font-weight:950;letter-spacing:3px;color:#fff;text-shadow:0 5px 20px rgba(0,0,0,.22)}
-.prayag-sub-name{font-size:clamp(18px,3.2vw,28px);font-weight:800;letter-spacing:1px;color:#ffd166}
-.academy-header .prayag-tagline{margin:12px 0 5px;color:#dbeafe;font-size:15px;font-weight:700;letter-spacing:.5px}
-.academy-header p:last-child{margin:5px 0 0;color:#fff;font-size:14px;font-weight:600}
-.site-header{background:#061a33;padding:14px 30px;border-top:1px solid rgba(255,255,255,.08)}
-.nav-prayag-name{font-size:28px;font-weight:950;letter-spacing:1.5px;color:#fff;line-height:1}
-.nav-prayag-name span{font-size:14px;font-weight:800;letter-spacing:.8px;color:#ffd166;margin-left:5px}
-.brand-info p{color:#dbeafe!important}
-.site-header nav a:hover{color:#ffd166}
-@media(max-width:600px){
-  .academy-header{padding:23px 12px 21px}
-  .prayag-brand-lockup{gap:8px;flex-direction:column;align-items:center}
-  .prayag-main-name{font-size:48px;letter-spacing:2px}
-  .prayag-sub-name{font-size:19px}
-  .academy-header .prayag-tagline{font-size:13px}
-  .site-header{padding:13px 16px}
-  .nav-prayag-name{font-size:23px}
-  .nav-prayag-name span{font-size:12px}
-}
-
 </head>
 
 <body>
   <!-- DANNY ACADEMY LOGO -->
 
 <div class="academy-header">
-  <div class="prayag-brand-lockup" aria-label="PRAYAG Study Hub">
+  <div class="prayag-brand-lockup">
     <div class="prayag-main-name">PRAYAG</div>
     <div class="prayag-sub-name">Study Hub</div>
   </div>
