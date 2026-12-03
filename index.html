@@ -456,24 +456,6 @@ button:hover {
 .bharti-home-meta .start{background:#eaf8f0;color:#16734b}
 .bharti-home-open{display:block;margin-top:12px;color:#1769aa;font-weight:700;font-size:13px}
 
-
-/* PRAYAG-FIRST BRANDING — visual only; existing JS and functionality unchanged */
-.academy-header{ position:relative; overflow:hidden; padding:28px 18px 25px; background:linear-gradient(135deg,#071d3a 0%,#0d3766 58%,#1769aa 100%); border-bottom:0; color:#fff; }
-.academy-header::before{ content:""; position:absolute; width:260px;height:260px; right:-90px;top:-150px; border-radius:50%; background:rgba(255,193,7,.12); }
-.academy-header::after{ content:""; position:absolute; width:180px;height:180px; left:-90px;bottom:-120px; border-radius:50%; background:rgba(255,255,255,.06); }
-.prayag-brand-lockup,.prayag-tagline,.academy-header p:last-child{position:relative;z-index:1}
-.prayag-brand-lockup{display:flex;align-items:baseline;justify-content:center;gap:12px;line-height:1}
-.prayag-main-name{font-size:clamp(42px,8vw,72px);font-weight:950;letter-spacing:3px;color:#fff;text-shadow:0 5px 20px rgba(0,0,0,.22)}
-.prayag-sub-name{font-size:clamp(18px,3.2vw,28px);font-weight:800;letter-spacing:1px;color:#ffd166}
-.academy-header .prayag-tagline{margin:12px 0 5px;color:#dbeafe;font-size:15px;font-weight:700;letter-spacing:.5px}
-.academy-header p:last-child{margin:5px 0 0;color:#fff;font-size:14px;font-weight:600}
-.site-header{background:#061a33;padding:14px 30px;border-top:1px solid rgba(255,255,255,.08)}
-.nav-prayag-name{font-size:28px;font-weight:950;letter-spacing:1.5px;color:#fff;line-height:1}
-.nav-prayag-name span{font-size:14px;font-weight:800;letter-spacing:.8px;color:#ffd166;margin-left:5px}
-.brand-info p{color:#dbeafe!important}
-.site-header nav a:hover{color:#ffd166}
-@media(max-width:600px){ .academy-header{padding:23px 12px 21px} .prayag-brand-lockup{gap:8px;flex-direction:column;align-items:center} .prayag-main-name{font-size:48px;letter-spacing:2px} .prayag-sub-name{font-size:19px} .academy-header .prayag-tagline{font-size:13px} .site-header{padding:13px 16px} .nav-prayag-name{font-size:23px} .nav-prayag-name span{font-size:12px} }
-
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -504,11 +486,8 @@ button:hover {
   <!-- DANNY ACADEMY LOGO -->
 
 <div class="academy-header">
-  <div class="prayag-brand-lockup">
-    <div class="prayag-main-name">PRAYAG</div>
-    <div class="prayag-sub-name">Study Hub</div>
-  </div>
-  <p class="prayag-tagline">Learn Today • Lead Tomorrow</p>
+  <h1>📚 PRAYAG STUDY HUB</h1>
+  <p>Learn Today • Lead Tomorrow</p>
   <p>स्पर्धा परीक्षांच्या तयारीसाठी एक डिजिटल व्यासपीठ!</p>
 </div>
 
@@ -528,21 +507,87 @@ button:hover {
 
 <header class="site-header">
   <div class="brand-info">
-    <div class="nav-prayag-name">PRAYAG <span>Study Hub</span></div>
+    <h1>📚 PRAYAG STUDY HUB</h1>
     <p>स्पर्धा परीक्षांच्या तयारीसाठी एक डिजिटल व्यासपीठ!</p>
   </div>
 
-  <nav>
-    <a href="#homeSections">Home</a>
-    <a href="#courses">Courses</a>
+  <button type="button" class="homepage-menu-btn" id="homepageMenuBtn" aria-expanded="false" aria-controls="homepageMenu">☰ MENU</button>
+
+  <nav id="homepageMenu" class="homepage-menu" aria-label="मुख्य मेनू">
+    <a href="#homeSections">🏠 Home</a>
+    <a href="#courses">📚 Courses</a>
     <a href="#premiumSeries">🏆 Premium Plans</a>
-    <a href="#studyGuidance">📚 अभ्यास मार्गदर्शन</a>
+    <a href="#studyGuidance">📖 अभ्यास मार्गदर्शन</a>
     <a href="#studentAuthPanel" class="student-nav-link">🎓 Student Login</a>
     <a href="#adminLoginPage" class="admin-nav-link">🔐 Admin Login</a>
-    <a href="#aboutUs">About Us</a>
-<a href="#contactUs">Contact Us</a>
+    <a href="#aboutUs">ℹ️ About Us</a>
+    <a href="#contactUs">📞 Contact Us</a>
   </nav>
 </header>
+<style>
+/* HOMEPAGE MENU TAB — visual/navigation only */
+.homepage-menu-btn{
+  border:1px solid rgba(255,255,255,.25);
+  background:linear-gradient(135deg,#1769aa,#0b315b);
+  color:#fff;
+  padding:11px 18px;
+  margin:0;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.5px;
+  cursor:pointer;
+  box-shadow:0 5px 16px rgba(0,0,0,.18);
+  transition:transform .18s ease, background .18s ease;
+  position:relative;
+  z-index:1002;
+}
+.homepage-menu-btn:hover{
+  background:linear-gradient(135deg,#2185d0,#123f70);
+  transform:translateY(-1px);
+}
+.homepage-menu{
+  display:none !important;
+  position:absolute;
+  top:calc(100% + 10px);
+  right:30px;
+  min-width:245px;
+  padding:10px;
+  background:#fff;
+  border:1px solid #dbe5f2;
+  border-radius:14px;
+  box-shadow:0 14px 35px rgba(0,25,70,.22);
+  z-index:1001;
+  text-align:left;
+}
+.site-header{position:relative;}
+.homepage-menu.menu-open{display:flex !important;flex-direction:column;gap:5px;}
+.homepage-menu a{
+  display:block;
+  padding:12px 14px;
+  border-radius:9px;
+  color:#123b68 !important;
+  text-decoration:none;
+  font-weight:700;
+  font-size:14px;
+}
+.homepage-menu a:hover{background:#edf5ff;color:#1769aa !important;}
+.homepage-menu .student-nav-link,.homepage-menu .admin-nav-link{
+  border:0 !important;
+  background:transparent !important;
+}
+@media(max-width:700px){
+  .site-header{padding:13px 14px !important;}
+  .homepage-menu-btn{font-size:13px;padding:10px 15px;}
+  .homepage-menu{
+    right:12px;
+    left:12px;
+    min-width:0;
+    top:calc(100% + 8px);
+  }
+}
+</style>
+
 
 <!-- FULL NEWS DISPLAY -->
 <div id="selectedNews" style="display:none;">
@@ -3828,5 +3873,37 @@ showExamCategory=function(category){
 window.showExamCategory=showExamCategory;
 
 </script>
+
+<script>
+(function(){
+  const menuBtn=document.getElementById('homepageMenuBtn');
+  const menu=document.getElementById('homepageMenu');
+  if(!menuBtn || !menu) return;
+
+  function closeHomepageMenu(){
+    menu.classList.remove('menu-open');
+    menuBtn.setAttribute('aria-expanded','false');
+  }
+
+  menuBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    const open=menu.classList.toggle('menu-open');
+    menuBtn.setAttribute('aria-expanded',open ? 'true' : 'false');
+  });
+
+  menu.addEventListener('click',function(e){
+    if(e.target.closest('a')) closeHomepageMenu();
+  });
+
+  document.addEventListener('click',function(e){
+    if(!menu.contains(e.target) && e.target!==menuBtn) closeHomepageMenu();
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape') closeHomepageMenu();
+  });
+})();
+</script>
+
 </body>
 </html>
