@@ -660,55 +660,15 @@ window.openExamHubDirect = function (examKey, examTitle) {
 
 <div class="test-series-grid">
 
+  <!-- 1. Police Bharti -->
   <div class="card test-card">
-    <div class="test-icon">👮</div>
+    <div class="test-icon">👮‍♂️</div>
     <h3>पोलीस भरती</h3>
     <p>ऑनलाइन Mock Test</p>
     <button type="button" onclick="openExamHubDirect('police', 'पोलीस भरती')">Start Test →</button>
   </div>
 
-  <div class="card test-card" id="talathiLogin">
-    <div class="test-icon">📋</div>
-    <h3>तलाठी भरती</h3>
-    <p>ऑनलाइन Mock Test</p>
-    <button type="button" onclick="openExamHubDirect('talathi', 'तलाठी भरती')">Start Test →</button>
-  </div>
-
-  <div class="card test-card">
-    <div class="test-icon">🏛️</div>
-    <h3>सरळसेवा</h3>
-    <p>ऑनलाइन Mock Test</p>
-    <button type="button" onclick="openExamHubDirect('saralseva', 'सरळसेवा')">Start Test →</button>
-  </div>
-
-  <div class="card test-card">
-    <div class="test-icon">🏥</div>
-    <h3>आरोग्य सेवक</h3>
-    <p>ऑनलाइन Mock Test</p>
-    <button type="button" onclick="openExamHubDirect('health', 'आरोग्य सेवक')">Start Test →</button>
-  </div>
-
-  <div class="card test-card">
-    <div class="test-icon">📝</div>
-    <h3>SSC CHSL</h3>
-    <p>ऑनलाइन Mock Test</p>
-    <button type="button" onclick="openExamHubDirect('sscchsl', 'SSC CHSL')">Start Test →</button>
-  </div>
-
-  <div class="card test-card">
-    <div class="test-icon">🎓</div>
-    <h3>SSC CGL</h3>
-    <p>ऑनलाइन Mock Test</p>
-    <button type="button" onclick="openExamHubDirect('ssccgl', 'SSC CGL')">Start Test →</button>
-  </div>
-
-  <div class="card test-card">
-    <div class="test-icon">🏛️</div>
-    <h3>Combined Group C</h3>
-    <p>ऑनलाइन Mock Test</p>
-    <button type="button" onclick="openExamHubDirect('groupc', 'Combined Group C')">Start Test →</button>
-  </div>
-
+  <!-- 2. Railway -->
   <div class="card test-card">
     <div class="test-icon">🚆</div>
     <h3>रेल्वे भरती</h3>
@@ -716,8 +676,57 @@ window.openExamHubDirect = function (examKey, examTitle) {
     <button type="button" onclick="openExamHubDirect('railway', 'रेल्वे भरती')">Start Test →</button>
   </div>
 
+  <!-- 3. Health Worker -->
   <div class="card test-card">
-    <div class="test-icon">📚</div>
+    <div class="test-icon">🩺</div>
+    <h3>आरोग्य सेवक</h3>
+    <p>ऑनलाइन Mock Test</p>
+    <button type="button" onclick="openExamHubDirect('health', 'आरोग्य सेवक')">Start Test →</button>
+  </div>
+
+  <!-- 4. Saralseva -->
+  <div class="card test-card">
+    <div class="test-icon">🏛️</div>
+    <h3>सरळसेवा</h3>
+    <p>ऑनलाइन Mock Test</p>
+    <button type="button" onclick="openExamHubDirect('saralseva', 'सरळसेवा')">Start Test →</button>
+  </div>
+
+  <!-- 5. Talathi -->
+  <div class="card test-card" id="talathiLogin">
+    <div class="test-icon">📋</div>
+    <h3>तलाठी भरती</h3>
+    <p>ऑनलाइन Mock Test</p>
+    <button type="button" onclick="openExamHubDirect('talathi', 'तलाठी भरती')">Start Test →</button>
+  </div>
+
+  <!-- 6. SSC CHSL -->
+  <div class="card test-card">
+    <div class="test-icon">📝</div>
+    <h3>SSC CHSL</h3>
+    <p>ऑनलाइन Mock Test</p>
+    <button type="button" onclick="openExamHubDirect('sscchsl', 'SSC CHSL')">Start Test →</button>
+  </div>
+
+  <!-- 7. SSC CGL -->
+  <div class="card test-card">
+    <div class="test-icon">🎓</div>
+    <h3>SSC CGL</h3>
+    <p>ऑनलाइन Mock Test</p>
+    <button type="button" onclick="openExamHubDirect('ssccgl', 'SSC CGL')">Start Test →</button>
+  </div>
+
+  <!-- 8. Combined Group C -->
+  <div class="card test-card">
+    <div class="test-icon">🏢</div>
+    <h3>Combined Group C</h3>
+    <p>ऑनलाइन Mock Test</p>
+    <button type="button" onclick="openExamHubDirect('groupc', 'Combined Group C')">Start Test →</button>
+  </div>
+
+  <!-- 9. MPSC -->
+  <div class="card test-card">
+    <div class="test-icon">🎯</div>
     <h3>MPSC</h3>
     <p>ऑनलाइन Mock Test</p>
     <button type="button" onclick="openExamHubDirect('mpsc', 'MPSC')">Start Test →</button>
@@ -1013,11 +1022,51 @@ window.openExamHubDirect = function (examKey, examTitle) {
 
 
 <style>
+/* TEST SERIES — stylish exam icons */
 .test-heading {
   text-align: center;
   color: #123b68;
   margin: 25px 0;
 }
+
+.test-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.test-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0,45,100,.14);
+  border-color: #b9d3f2;
+}
+
+.test-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  font-size: 31px;
+  line-height: 1;
+  background: linear-gradient(145deg,#e8f2ff,#ffffff);
+  border: 1px solid #cfe0f5;
+  box-shadow: 0 6px 14px rgba(23,105,170,.12);
+}
+
+.test-card h3 { margin: 4px 0 6px; }
+
+.test-card button {
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.test-card button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(23,105,170,.25);
+}
+
 
 .test-series-grid {
   max-width: 1100px;
