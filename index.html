@@ -1543,48 +1543,51 @@ const db = firebase.firestore();
 window.auth = auth;
 window.db = db;
 
-function defaultOfferSet(){
-  return [
-    {id:"basic",name:"Basic",price:79,days:30,features:["45 Paid Tests","निकाल आणि गुण"]},
-    {id:"silver",name:"Silver",price:149,days:90,features:["45 Paid Tests","PDF Notes","उत्तरांचे स्पष्टीकरण"]},
-    {id:"gold",name:"Gold",price:249,days:180,features:["45 Paid Tests","PDF Notes","Growth Report","Current Affairs"]},
-    {id:"premium",name:"Premium",price:399,days:365,features:["45 Paid Tests","सर्व PDF Notes","Growth Report","Current Affairs","अतिरिक्त सराव प्रश्न"]}
-  ];
-}
 const premiumPlans = {
-  police:{name:"पोलीस भरती",firestore:"Police Bharti",offers:defaultOfferSet()},
-  talathi:{name:"तलाठी भरती",firestore:"Talathi Bharti",offers:defaultOfferSet()},
-  saralseva:{name:"सरळसेवा",firestore:"Saralseva",offers:defaultOfferSet()},
-  health:{name:"आरोग्य सेवक",firestore:"Health Worker",offers:defaultOfferSet()},
-  ssc:{name:"SSC",firestore:"SSC",offers:defaultOfferSet()},
-  sscchsl:{name:"SSC CHSL",firestore:"SSC CHSL",offers:defaultOfferSet()},
-  ssccgl:{name:"SSC CGL",firestore:"SSC CGL",offers:defaultOfferSet()},
-  railway:{name:"Railway",firestore:"Railway",offers:defaultOfferSet()},
-  groupc:{name:"Combined Group C",firestore:"Combined Group C",offers:defaultOfferSet()},
-  mpsc:{name:"MPSC",firestore:"MPSC",offers:defaultOfferSet()},
-  banking:{name:"Banking",firestore:"Banking",offers:defaultOfferSet()}
+  police:{name:"पोलीस भरती",firestore:"Police Bharti",offers:[]},
+  talathi:{name:"तलाठी भरती",firestore:"Talathi Bharti",offers:[]},
+  saralseva:{name:"सरळसेवा",firestore:"Saralseva",offers:[]},
+  health:{name:"आरोग्य सेवक",firestore:"Health Worker",offers:[]},
+  ssc:{name:"SSC",firestore:"SSC",offers:[]},
+  sscchsl:{name:"SSC CHSL",firestore:"SSC CHSL",offers:[]},
+  ssccgl:{name:"SSC CGL",firestore:"SSC CGL",offers:[]},
+  railway:{name:"Railway",firestore:"Railway",offers:[]},
+  groupc:{name:"Combined Group C",firestore:"Combined Group C",offers:[]},
+  mpsc:{name:"MPSC",firestore:"MPSC",offers:[]},
+  banking:{name:"Banking",firestore:"Banking",offers:[]}
 };
 let selectedPremiumPlanKey = null;
 let selectedPremiumTierId = null;
 let premiumPaymentConfirmed = false;
 
 async function loadPremiumOffers(){
+  // वेबसाइटवर फक्त Admin Panel मधील examStudyCenterPlans collection चे प्लॅन दाखवा.
+  // कोणतेही Basic/Silver/Gold/Premium default plans वापरले जाणार नाहीत.
+  Object.keys(premiumPlans).forEach(key=>{ premiumPlans[key].offers=[]; });
   try{
-    const snap=await db.collection("premiumOffers").get();
-    // On a successful read, display only the offers configured in Admin Panel.
-    Object.keys(premiumPlans).forEach(key=>{ premiumPlans[key].offers=[]; });
+    const snap=await db.collection("examStudyCenterPlans").get();
     snap.forEach(doc=>{
-      const d=doc.data();
+      const d=doc.data() || {};
       if(!premiumPlans[d.examKey] || !d.planId) return;
       const offers=premiumPlans[d.examKey].offers;
-      const item={id:d.planId,name:d.name||d.planId,price:Number(d.price)||0,days:Number(d.days)||30,features:Array.isArray(d.features)?d.features:[],active:d.active!==false};
+      const item={
+        id:d.planId,
+        name:d.name||d.planId,
+        price:Number(d.price)||0,
+        days:Number(d.days)||30,
+        features:Array.isArray(d.features)?d.features:[],
+        active:d.active!==false
+      };
       const at=offers.findIndex(o=>o.id===d.planId);
       if(at>=0) offers[at]=item; else offers.push(item);
     });
-    const current=document.getElementById("examOfferPlans");
-    if(current && activeExamKey) renderPremiumOfferCards(activeExamKey);
-    if(activeExamKey) renderHubPremiumOfferCards(activeExamKey);
-  }catch(error){console.warn("Premium offers default list वापरली जात आहे:",error);}
+  }catch(error){
+    console.error("Admin Panel Study Center Plans लोड झाले नाहीत:",error);
+    // Read error असल्याससुद्धा default offers दाखवू नका.
+  }
+  const current=document.getElementById("examOfferPlans");
+  if(current && activeExamKey) renderPremiumOfferCards(activeExamKey);
+  if(activeExamKey) renderHubPremiumOfferCards(activeExamKey);
 }
 loadPremiumOffers();
 
