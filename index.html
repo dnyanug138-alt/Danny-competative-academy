@@ -1145,7 +1145,6 @@ function showStudentSignup() {
   document.getElementById("studentName").style.display = "block";
   document.getElementById("signupButton").style.display = "inline-block";
   document.getElementById("loginButton").style.display = "none";
-  document.getElementById("forgotStudentPasswordButton").style.display = "none";
   document.getElementById("emailMessage").innerText = "";
 }
 
@@ -1156,41 +1155,7 @@ function showStudentLogin() {
   document.getElementById("studentName").style.display = "none";
   document.getElementById("signupButton").style.display = "none";
   document.getElementById("loginButton").style.display = "inline-block";
-  document.getElementById("forgotStudentPasswordButton").style.display = "inline-block";
   document.getElementById("emailMessage").innerText = "";
-}
-
-async function sendStudentPasswordReset() {
-  const email = document.getElementById("emailBox").value.trim();
-  const message = document.getElementById("emailMessage");
-  const button = document.getElementById("forgotStudentPasswordButton");
-
-  if (!email) {
-    message.innerText = "Password reset करण्यासाठी आधी तुमचा Email address टाका.";
-    document.getElementById("emailBox").focus();
-    return;
-  }
-  if (!window.firebase || !window.auth) {
-    message.innerText = "Firebase Login सेवा लोड झाली नाही. पेज Refresh करा.";
-    return;
-  }
-
-  if (button) button.disabled = true;
-  message.innerText = "Password reset link पाठवत आहे...";
-  try {
-    await window.auth.sendPasswordResetEmail(email);
-    message.innerText = "Password reset link तुमच्या Email वर पाठवला आहे. Inbox/Spam तपासा.";
-  } catch (error) {
-    const messages = {
-      "auth/user-not-found": "या Email वर Student खाते सापडले नाही. आधी नवीन खाते तयार करा.",
-      "auth/invalid-email": "योग्य Email address टाका.",
-      "auth/too-many-requests": "खूप वेळा प्रयत्न झाले आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.",
-      "auth/network-request-failed": "Internet connection तपासा आणि पुन्हा प्रयत्न करा."
-    };
-    message.innerText = messages[error.code] || ("Password Reset Error: " + error.message);
-  } finally {
-    if (button) button.disabled = false;
-  }
 }
 
 function openStudentLoginFromHome() {
@@ -1221,19 +1186,20 @@ function showAuthOptions() {
   <h2>🎓 Student Login / Register</h2>
   <p>Free किंवा Paid टेस्ट सुरू करण्यासाठी येथे Login करा. Login नसेल तर नवीन खाते तयार करा.</p>
   <div id="authOptions">
-    <p>टेस्ट सुरू करण्यासाठी विद्यार्थी खाते वापरा.</p>
-    <button type="button" onclick="showStudentLogin()">Student Login</button>
-    <button type="button" onclick="showStudentSignup()">नवीन खाते तयार करा</button>
+    <p>टेस्ट देण्यासाठी किंवा स्वतःचे निकाल पाहण्यासाठी विद्यार्थी खात्यात Login करा.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
+      <button type="button" onclick="showStudentLogin()">🔐 Student Login</button>
+      <button type="button" onclick="showStudentSignup()">🆕 New Student Registration</button>
+    </div>
   </div>
   <div id="studentForm" style="display:none;">
     <h3 id="formTitle">Student Login</h3>
     <input id="studentName" type="text" placeholder="विद्यार्थ्याचे नाव" style="display:none;">
     <input id="emailBox" type="email" placeholder="Email address">
     <input id="passBox" type="password" placeholder="Password (किमान 6 अक्षरे)">
-    <button id="signupButton" type="button" style="display:none;" onclick="studentSignup()">🆕 Register करा</button>
-    <button id="loginButton" type="button" style="display:none;" onclick="studentLogin()">🔐 Login करा</button>
-    <button id="forgotStudentPasswordButton" type="button" style="display:none;background:#eaf3ff;color:#123b68;border:1px solid #b9d2ee;" onclick="sendStudentPasswordReset()">🔑 Password विसरलात? Forgot Password</button>
-    <button type="button" onclick="showAuthOptions()">← मागे जा</button>
+    <button id="signupButton" type="button" style="display:none;" onclick="studentSignup()">Register करा</button>
+    <button id="loginButton" type="button" style="display:none;" onclick="studentLogin()">Login करा</button>
+    <button type="button" onclick="showAuthOptions()">मागे जा</button>
   </div>
   <p id="emailMessage" role="status"></p>
 </section>
