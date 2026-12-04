@@ -320,8 +320,18 @@ button{background:var(--blue);color:#fff;padding:10px 15px;margin:6px 3px;border
   <div id="mcqMessage" class="message"></div>
 
   <hr>
-  <h3>📋 प्रश्न व्यवस्थापन</h3>
-  <button onclick="loadMCQQuestions()">प्रश्नांची यादी दाखवा</button>
+  <h3>📋 प्रश्न व्यवस्थापन — निवडलेल्या टेस्टचेच प्रश्न</h3>
+  <label>परीक्षा निवडा</label>
+  <select id="mcqFilterExam"><option value="">परीक्षा निवडा</option></select>
+  <label>Test प्रकार</label>
+  <select id="mcqFilterType" onchange="refreshMCQFilterPlanOptions()">
+    <option value="">Test प्रकार निवडा</option><option value="free">Free Mock Test</option><option value="trial">₹1 Try Test Series</option><option value="paid">Paid Mock Test</option>
+  </select>
+  <label>Paid असल्यास Plan निवडा</label>
+  <select id="mcqFilterPlan" disabled><option value="">आधी Test प्रकार निवडा</option></select>
+  <label>Test Number</label>
+  <select id="mcqFilterTest"><option value="">Test Number निवडा</option></select>
+  <button type="button" onclick="loadMCQQuestions()">🔎 निवडलेल्या टेस्टचे प्रश्न दाखवा</button>
   <div id="mcqQuestionList"></div>
 </div>
 
@@ -893,33 +903,53 @@ async function addMCQ(){
   }
 }
 
+function initMCQQuestionFilters(){
+  const source=document.getElementById("mcqExam"), examSel=document.getElementById("mcqFilterExam"), testSel=document.getElementById("mcqFilterTest");
+  if(source && examSel && examSel.options.length<=1){
+    Array.from(source.options).forEach(o=>{const n=document.createElement("option");n.value=o.value;n.textContent=o.textContent;examSel.appendChild(n);});
+  }
+  if(testSel && testSel.options.length<=1){for(let i=1;i<=50;i++){const o=document.createElement("option");o.value=String(i);o.textContent="Test "+i;testSel.appendChild(o);}}
+}
+async function refreshMCQFilterPlanOptions(){
+  const type=document.getElementById("mcqFilterType").value, exam=document.getElementById("mcqFilterExam").value, sel=document.getElementById("mcqFilterPlan");
+  sel.innerHTML='<option value="">Plan निवडा</option>';
+  if(type!=="paid"){sel.innerHTML='<option value="">Plan लागू नाही</option>';sel.disabled=true;return;}
+  if(!exam){sel.innerHTML='<option value="">आधी परीक्षा निवडा</option>';sel.disabled=true;return;}
+  sel.disabled=false;await fillAdminPlanSelect("mcqFilterPlan",exam);
+}
 async function loadMCQQuestions(){
   const list = document.getElementById("mcqQuestionList");
-  list.innerHTML = "प्रश्न लोड होत आहेत...";
+  initMCQQuestionFilters();
+  const exam=document.getElementById("mcqFilterExam").value;
+  const type=document.getElementById("mcqFilterType").value;
+  const planId=document.getElementById("mcqFilterPlan").value;
+  const testNumber=Number(document.getElementById("mcqFilterTest").value);
+  if(!exam || !type || !testNumber){list.innerText="कृपया परीक्षा, Test प्रकार आणि Test Number निवडा.";return;}
+  if(type==="paid" && !planId){list.innerText="Paid Test साठी Plan निवडा.";return;}
+  list.innerText = "निवडलेल्या टेस्टचे प्रश्न लोड होत आहेत...";
   try {
     const snapshot = await db.collection("mcqQuestions").get();
     const questions = [];
-    snapshot.forEach(doc=>questions.push({id:doc.id,...doc.data()}));
-    questions.sort((a,b)=>String(a.exam).localeCompare(String(b.exam)) ||
-      String(a.testType || "free").localeCompare(String(b.testType || "free")) ||
-      (Number(a.testNumber)||0)-(Number(b.testNumber)||0) ||
-      (Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
+    snapshot.forEach(doc=>{
+      const d=doc.data();
+      const savedType=String(d.testType || d.category || "free").toLowerCase();
+      if(d.exam===exam && savedType===type && Number(d.testNumber)===testNumber && (type!=="paid" || (d.planId||"")===planId)) questions.push({id:doc.id,...d});
+    });
+    questions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
     list.innerHTML = "";
-    if(!questions.length){ list.innerText = "अजून प्रश्न उपलब्ध नाहीत."; return; }
+    if(!questions.length){list.innerText="या निवडलेल्या Exam + Plan + Test Type + Test Number साठी प्रश्न उपलब्ध नाहीत.";return;}
+    const heading=document.createElement("p");heading.textContent=`${exam} • ${type.toUpperCase()}${type==="paid"?" • Plan: "+planId:""} • Test ${testNumber} • एकूण ${questions.length} प्रश्न`;list.appendChild(heading);
     questions.forEach(data=>{
       const item = document.createElement("div"); item.className = "item";
       const title = document.createElement("h4");
-      const savedType=String(data.testType || data.category || "free").toLowerCase();
-      const typeLabel=savedType==="paid"?"Paid":(savedType==="trial"?"₹1 Try":"Free");
-      title.textContent = `${data.exam || "Exam"} • ${typeLabel}${data.planId?" / Plan: "+data.planId:""} Test ${data.testNumber || "-"} • प्रश्न ${data.questionNumber || "क्रमांक नाही"}`;
+      title.textContent = `प्रश्न ${data.questionNumber || "क्रमांक नाही"}`;
       const question = document.createElement("p"); question.textContent = data.question || "";
       const edit = document.createElement("button"); edit.textContent = "✏️ Edit"; edit.onclick = ()=>editMCQ(data.id);
-      const del = document.createElement("button"); del.textContent = "🗑️ Delete"; del.className="delete-btn"; del.onclick=()=>deleteMCQ(data.id);
+      const del = document.createElement("button"); del.textContent = "🗑️ Delete"; del.className="delete-btn"; del.onclick = ()=>deleteMCQ(data.id);
       item.append(title,question,edit,del); list.appendChild(item);
     });
   } catch(error) { list.innerText = "प्रश्न लोड झाले नाहीत: " + error.message; console.error(error); }
 }
-
 async function editMCQ(id){
   const msg = document.getElementById("mcqMessage");
   try {
@@ -1485,7 +1515,8 @@ auth.onAuthStateChanged(async function(user){
     document.body.style.display = "";
     loadStudents();
     loadNews();
-    loadMCQQuestions();
+    initMCQQuestionFilters();
+    document.getElementById("mcqQuestionList").innerText="प्रश्न पाहण्यासाठी खाली Exam, Plan, Test Type आणि Test Number निवडा.";
     loadBharti();
     loadResults();
     loadAdminStats();
