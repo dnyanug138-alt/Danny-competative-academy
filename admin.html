@@ -1534,12 +1534,22 @@ async function openAdminTestPreview(series){
   modal.style.display='block';
   document.body.style.overflow='hidden';
   try{
+    // exam + testNumber वर documents आणून बाकीचे filters client-side लावा.
+    // यामुळे जुन्या प्रश्नांमधील category field आणि नवीन testType field दोन्ही चालतात.
     const snap=await db.collection('mcqQuestions')
       .where('exam','==',series.exam)
-      .where('testType','==',series.testType)
       .where('testNumber','==',Number(series.testNumber))
       .get();
-    snap.forEach(doc=>adminPreviewQuestions.push({id:doc.id,...doc.data()}));
+    snap.forEach(doc=>{
+      const data=doc.data()||{};
+      const savedType=String(data.testType||data.category||'free').toLowerCase();
+      const wantedType=String(series.testType||'free').toLowerCase();
+      const savedPlan=String(data.planId||'');
+      const wantedPlan=String(series.planId||'');
+      if(savedType===wantedType && savedPlan===wantedPlan){
+        adminPreviewQuestions.push({id:doc.id,...data});
+      }
+    });
     adminPreviewQuestions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
     if(!adminPreviewQuestions.length){
       body.innerHTML='<div class="item" style="padding:24px">📭 या Test साठी प्रश्न उपलब्ध नाहीत.<br><small>Bulk Question Builder मधून प्रश्न जोडा.</small></div>';
@@ -1555,16 +1565,24 @@ function renderAdminPreviewQuestion(){
   const body=document.getElementById('adminPreviewBody');
   const q=adminPreviewQuestions[adminPreviewIndex];
   if(!q)return;
-  const opts=[['a',q.optionA??q.a??q.options?.a??''],['b',q.optionB??q.b??q.options?.b??''],['c',q.optionC??q.c??q.options?.c??''],['d',q.optionD??q.d??q.options?.d??'']];
-  const selected=adminPreviewAnswers[q.id]||'';
+  // Firestore मध्ये Bulk Builder options A/B/C/D (uppercase) म्हणून सेव्ह करतो.
+  // जुन्या format मधील optionA किंवा lowercase keys देखील समर्थित ठेवा.
+  const optionData=q.options||{};
+  const opts=[
+    ['A',q.optionA??q.a??optionData.A??optionData.a??''],
+    ['B',q.optionB??q.b??optionData.B??optionData.b??''],
+    ['C',q.optionC??q.c??optionData.C??optionData.c??''],
+    ['D',q.optionD??q.d??optionData.D??optionData.d??'']
+  ];
+  const selected=String(adminPreviewAnswers[q.id]||'').toUpperCase();
   const answered=Object.keys(adminPreviewAnswers).length;
   body.innerHTML='';
   const progress=document.createElement('div');progress.style.cssText='font-weight:700;margin-bottom:12px';progress.textContent='प्रश्न '+(adminPreviewIndex+1)+' / '+adminPreviewQuestions.length+' • Attempted: '+answered;
-  const question=document.createElement('div');question.style.cssText='font-size:18px;font-weight:700;line-height:1.6;margin:14px 0';question.textContent=q.question||q.questionText||q.text||'';
+  const question=document.createElement('div');question.style.cssText='font-size:18px;font-weight:700;line-height:1.6;margin:14px 0';question.textContent=q.question||q.questionText||q.text||'प्रश्नाचा मजकूर उपलब्ध नाही.';
   body.append(progress,question);
   const optBox=document.createElement('div');optBox.style.cssText='display:grid;gap:10px';
   opts.forEach(([key,val])=>{
-    const b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:14px;border:1px solid #dbe4ef;border-radius:10px;background:'+(selected===key?'#e7f3ff':'#fff')+';cursor:pointer';b.textContent=key.toUpperCase()+'. '+String(val);b.onclick=()=>{adminPreviewAnswers[q.id]=key;renderAdminPreviewQuestion()};optBox.appendChild(b);
+    const b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:14px;border:1px solid #dbe4ef;border-radius:10px;background:'+(selected===key?'#e7f3ff':'#fff')+';cursor:pointer;color:#17324d';b.textContent=key+'. '+String(val);b.onclick=()=>{adminPreviewAnswers[q.id]=key;renderAdminPreviewQuestion()};optBox.appendChild(b);
   });
   const nav=document.createElement('div');nav.style.cssText='display:flex;justify-content:space-between;gap:10px;margin-top:20px';
   const prev=document.createElement('button');prev.type='button';prev.textContent='← मागील';prev.disabled=adminPreviewIndex===0;prev.onclick=()=>{adminPreviewIndex--;renderAdminPreviewQuestion()};
@@ -1574,8 +1592,8 @@ function renderAdminPreviewQuestion(){
 function showAdminPreviewResult(){
   let correct=0;
   adminPreviewQuestions.forEach(q=>{
-    const correctKey=String(q.correctAnswer??q.answer??q.rightAnswer??q.correct??'').trim().toLowerCase();
-    const chosen=String(adminPreviewAnswers[q.id]||'').trim().toLowerCase();
+    const correctKey=String(q.correctAnswer??q.answer??q.rightAnswer??q.correct??'').trim().toUpperCase();
+    const chosen=String(adminPreviewAnswers[q.id]||'').trim().toUpperCase();
     if(chosen && correctKey && chosen===correctKey)correct++;
   });
   const total=adminPreviewQuestions.length, attempted=Object.keys(adminPreviewAnswers).length;
