@@ -1091,6 +1091,7 @@ async function openAdminPlanPreview(examKey,planId,planName,offerData={}){
         ["A","B","C","D"].forEach(letter=>{const line=document.createElement("p");line.textContent=letter+") "+(opts[letter]||"");card.appendChild(line);});
         const answer=document.createElement("p");answer.className="plan-preview-answer";answer.textContent="योग्य उत्तर: "+(q.answer||"नमूद नाही");card.appendChild(answer);
         if(q.explanation){const exp=document.createElement("p");exp.className="small";exp.textContent="स्पष्टीकरण: "+q.explanation;card.appendChild(exp);}
+        const editBtn=document.createElement("button");editBtn.type="button";editBtn.textContent="✏️ प्रश्न Edit करा";editBtn.style.cssText="margin-top:8px;padding:8px 12px;border:0;border-radius:8px;background:#1769aa;color:#fff;cursor:pointer";editBtn.onclick=()=>editSavedPreviewQuestion(q);card.appendChild(editBtn);
         content.appendChild(card);
       });
     });
@@ -1579,7 +1580,8 @@ function renderAdminPreviewQuestion(){
   body.innerHTML='';
   const progress=document.createElement('div');progress.style.cssText='font-weight:700;margin-bottom:12px';progress.textContent='प्रश्न '+(adminPreviewIndex+1)+' / '+adminPreviewQuestions.length+' • Attempted: '+answered;
   const question=document.createElement('div');question.style.cssText='font-size:18px;font-weight:700;line-height:1.6;margin:14px 0';question.textContent=q.question||q.questionText||q.text||'प्रश्नाचा मजकूर उपलब्ध नाही.';
-  body.append(progress,question);
+  const editBtn=document.createElement('button');editBtn.type='button';editBtn.textContent='✏️ हा प्रश्न Edit करा';editBtn.style.cssText='margin:0 0 14px;padding:9px 13px;border:0;border-radius:8px;background:#1769aa;color:#fff;cursor:pointer';editBtn.onclick=()=>editSavedPreviewQuestion(q);
+  body.append(progress,question,editBtn);
   const optBox=document.createElement('div');optBox.style.cssText='display:grid;gap:10px';
   opts.forEach(([key,val])=>{
     const b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:14px;border:1px solid #dbe4ef;border-radius:10px;background:'+(selected===key?'#e7f3ff':'#fff')+';cursor:pointer;color:#17324d';b.textContent=key+'. '+String(val);b.onclick=()=>{adminPreviewAnswers[q.id]=key;renderAdminPreviewQuestion()};optBox.appendChild(b);
@@ -1589,6 +1591,36 @@ function renderAdminPreviewQuestion(){
   const next=document.createElement('button');next.type='button';next.textContent=adminPreviewIndex===adminPreviewQuestions.length-1?'निकाल पहा':'पुढील →';next.onclick=()=>{if(adminPreviewIndex<adminPreviewQuestions.length-1){adminPreviewIndex++;renderAdminPreviewQuestion()}else{showAdminPreviewResult()}};
   nav.append(prev,next);body.append(optBox,nav);
 }
+async function editSavedPreviewQuestion(q){
+  if(!q||!q.id)return;
+  const optionData=q.options||{};
+  const currentA=q.optionA??q.a??optionData.A??optionData.a??"";
+  const currentB=q.optionB??q.b??optionData.B??optionData.b??"";
+  const currentC=q.optionC??q.c??optionData.C??optionData.c??"";
+  const currentD=q.optionD??q.d??optionData.D??optionData.d??"";
+  const question=prompt("प्रश्न क्रमांक "+(q.questionNumber||"-")+" — प्रश्नाचा मजकूर Edit करा:",q.question||q.questionText||q.text||"");
+  if(question===null)return;
+  const A=prompt("पर्याय A:",currentA);if(A===null)return;
+  const B=prompt("पर्याय B:",currentB);if(B===null)return;
+  const C=prompt("पर्याय C:",currentC);if(C===null)return;
+  const D=prompt("पर्याय D:",currentD);if(D===null)return;
+  const answer=prompt("योग्य उत्तर फक्त A / B / C / D:",String(q.answer??q.correctAnswer??q.rightAnswer??q.correct??"").toUpperCase());if(answer===null)return;
+  const explanation=prompt("स्पष्टीकरण:",q.explanation||"");if(explanation===null)return;
+  const normalizedAnswer=answer.trim().toUpperCase();
+  if(!question.trim()||![A,B,C,D].every(v=>v.trim())){alert("प्रश्न आणि चारही पर्याय रिकामे ठेवू नका.");return;}
+  if(!["A","B","C","D"].includes(normalizedAnswer)){alert("योग्य उत्तर A, B, C किंवा D असावे.");return;}
+  const updated={question:question.trim(),options:{A:A.trim(),B:B.trim(),C:C.trim(),D:D.trim()},answer:normalizedAnswer,explanation:explanation.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    await db.collection("mcqQuestions").doc(q.id).update(updated);
+    // questionNumber आणि document ID बदलत नाहीत; त्यामुळे हाच प्रश्न त्याच क्रमांकावर राहतो.
+    q.question=updated.question;q.options=updated.options;q.answer=updated.answer;q.explanation=updated.explanation;
+    delete q.questionText;delete q.text;delete q.optionA;delete q.optionB;delete q.optionC;delete q.optionD;delete q.a;delete q.b;delete q.c;delete q.d;
+    delete adminPreviewAnswers[q.id];
+    alert("✅ प्रश्न क्रमांक "+(q.questionNumber||"-")+" यशस्वीरित्या Edit झाला. क्रमांक बदललेला नाही.");
+    if(document.getElementById("adminPreviewBody"))renderAdminPreviewQuestion();
+  }catch(error){alert("❌ प्रश्न Update झाला नाही: "+(error.message||error));}
+}
+
 function showAdminPreviewResult(){
   let correct=0;
   adminPreviewQuestions.forEach(q=>{
