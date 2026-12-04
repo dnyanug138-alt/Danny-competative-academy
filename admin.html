@@ -1530,30 +1530,36 @@ async function openAdminTestPreview(series){
   adminPreviewSeries=series||{};
   adminPreviewQuestions=[]; adminPreviewIndex=0; adminPreviewAnswers={};
   title.textContent='🧪 '+(series.title||'Test Preview');
-  meta.textContent=(series.exam||'')+' • '+String(series.testType||'').toUpperCase()+' • Test '+(series.testNumber||'')+(series.planId?' • Plan: '+series.planId:'');
+  meta.textContent=(series.exam||'')+' • '+String(series.testType||'free').toUpperCase()+' • Test '+(series.testNumber||'')+(series.planId?' • Plan: '+series.planId:'');
   body.innerHTML='<div class="item" style="padding:24px;text-align:center">⏳ प्रश्न लोड होत आहेत...</div>';
   modal.style.display='block';
   document.body.style.overflow='hidden';
   try{
-    // exam + testNumber वर documents आणून बाकीचे filters client-side लावा.
-    // यामुळे जुन्या प्रश्नांमधील category field आणि नवीन testType field दोन्ही चालतात.
-    const snap=await db.collection('mcqQuestions')
-      .where('exam','==',series.exam)
-      .where('testNumber','==',Number(series.testNumber))
-      .get();
+    // जुन्या/नवीन डेटामधील testNumber number किंवा string असू शकतो.
+    // exam, test type आणि plan यांची सुरक्षित client-side तुलना करा.
+    const normalize=value=>String(value??'').trim().replace(/\s+/g,' ').toLowerCase();
+    const wantedExam=normalize(series.exam);
+    const wantedNumber=Number(series.testNumber);
+    const wantedType=normalize(series.testType||'free');
+    const wantedPlan=normalize(series.planId||'');
+    const snap=await db.collection('mcqQuestions').get();
+    const examNumberMatches=[];
     snap.forEach(doc=>{
       const data=doc.data()||{};
-      const savedType=String(data.testType||data.category||'free').toLowerCase();
-      const wantedType=String(series.testType||'free').toLowerCase();
-      const savedPlan=String(data.planId||'');
-      const wantedPlan=String(series.planId||'');
-      if(savedType===wantedType && savedPlan===wantedPlan){
+      const sameExam=normalize(data.exam)===wantedExam;
+      const sameNumber=Number(data.testNumber)===wantedNumber;
+      if(sameExam && sameNumber) examNumberMatches.push({id:doc.id,...data});
+      const savedType=normalize(data.testType||data.category||'free');
+      const savedPlan=normalize(data.planId||'');
+      if(sameExam && sameNumber && savedType===wantedType && savedPlan===wantedPlan){
         adminPreviewQuestions.push({id:doc.id,...data});
       }
     });
     adminPreviewQuestions.sort((a,b)=>(Number(a.questionNumber)||0)-(Number(b.questionNumber)||0));
     if(!adminPreviewQuestions.length){
-      body.innerHTML='<div class="item" style="padding:24px">📭 या Test साठी प्रश्न उपलब्ध नाहीत.<br><small>Bulk Question Builder मधून प्रश्न जोडा.</small></div>';
+      const types=[...new Set(examNumberMatches.map(q=>String(q.testType||q.category||'free')))].join(', ')||'नाही';
+      const plans=[...new Set(examNumberMatches.map(q=>String(q.planId||'नाही')))].join(', ')||'नाही';
+      body.innerHTML='<div class="item" style="padding:24px"><h3>📭 या Test साठी प्रश्न सापडले नाहीत.</h3><p>निवड: '+escapeAdminPreviewHtml(series.exam||'')+' • '+escapeAdminPreviewHtml(series.testType||'free')+' • Test '+escapeAdminPreviewHtml(series.testNumber||'')+' • Plan '+escapeAdminPreviewHtml(series.planId||'नाही')+'</p><hr><p><b>याच परीक्षा आणि Test Number साठी सापडलेले प्रश्न:</b> '+examNumberMatches.length+'</p><p><b>डेटामधील Test Type:</b> '+escapeAdminPreviewHtml(types)+'</p><p><b>डेटामधील Plan ID:</b> '+escapeAdminPreviewHtml(plans)+'</p><small>प्रश्न Delete झालेले नाहीत. Exam / Test Type / Plan ID जुळत नसल्यास योग्य नोंद निवडा किंवा मला हा तपशील पाठवा.</small></div>';
       return;
     }
     renderAdminPreviewQuestion();
